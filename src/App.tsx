@@ -8,26 +8,9 @@ import Work from './components/Work'
 import Faq from './components/Faq'
 import Finale from './components/Finale'
 import { useTheme } from './hooks/useTheme'
+import Loader from './components/Loader'
 
 export default function App() {
-  const { theme, toggle } = useTheme()
 
-  return (
-    <>
-      <a href="#about" className="skip-link">
-        Skip to content
-      </a>
-      <Nav theme={theme} onToggleTheme={toggle} />
-      <main>
-        <Hero />
-        <Marquee />
-        <About />
-        <Offerings />
-        <Approach />
-        <Work />
-        <Faq />
-      </main>
-      <Finale theme={theme} />
-    </>
-  )
+return <Loader />
 }

@@ -21,7 +21,8 @@
   border: 1px solid transparent;
   border-radius: 999px;
   pointer-events: auto;
-  transition: border-color .4s var(--ease), box-shadow .4s var(--ease);
+  transition: background-color 0.4s var(--ease), border-color 0.4s var(--ease), box-shadow 0.4s var(--ease),
+    -webkit-backdrop-filter 0.4s, backdrop-filter 0.4s;
 }
 
 .nav[data-scrolled='true'] .nav__bar {
@@ -214,5 +215,5 @@
 
 .logoo
 {
-  height: 50px;
+  height: 5;
 }

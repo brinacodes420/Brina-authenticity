@@ -1,0 +1,28 @@
+.loader-page {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  min-height: 100vh;
+  overflow: hidden;
+  background: #020b07;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.loader-page .flex-carousel {
+  width: min(96vw, 1500px);
+  height: 85vh;
+  margin: auto;
+}
+
+.loader-carousel {
+  width: 100vw;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  margin-left: calc(50% - 50vw);
+}

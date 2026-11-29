@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Renderer, Program, Mesh, Triangle, Plane, Texture, RenderTarget } from 'ogl';
 
-import './FlexCarousel.css';
+import '../styles/FlexCarousel.css';
 
 type BendPreset = 'liquid' | 'ribbon' | 'vortex' | 'arch';
 type CurlMode = 'twist' | 'rise' | 'fall';
@@ -381,7 +381,7 @@ const FlexCarousel = ({
   items = DEFAULT_ITEMS,
   preset = 'liquid',
   intro = 'rise',
-  cardHeight = 0.5,
+  cardHeight = 0.60,
   gap = 12,
   radius = 0,
   fit = 'natural',

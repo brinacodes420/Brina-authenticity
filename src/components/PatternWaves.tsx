@@ -566,7 +566,6 @@ const PatternWaves = ({
     const geometry = new Triangle(gl);
     const blank = new Texture(gl);
     const floatTargets = !!gl.getExtension('EXT_color_buffer_float');
-    console.log('Ripple support:', floatTargets);
 
     const dispose = (target: RenderTarget) => {
       gl.deleteFramebuffer(target.buffer);
