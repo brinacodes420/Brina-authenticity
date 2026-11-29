@@ -1,0 +1,96 @@
+/* ==========================================================================
+   Colour mix: spreads the palette through the page via per-section tones.
+   Only accents (dots, bullets, numerals, glows). Layout and behaviour are untouched.
+   ========================================================================== */
+:root[data-theme='light'] {
+  --tx-emerald: #0b7a54;
+  --tx-milk: #6b422f;
+  --tx-pistachio: #4f7a2c;
+  --tx-burgundy: #7b1e3a;
+  --tx-peach: #b4522e;
+}
+:root[data-theme='dark'] {
+  --tx-emerald: #3ddba5;
+  --tx-milk: #e0b497;
+  --tx-pistachio: #b8d8a3;
+  --tx-burgundy: #e0809b;
+  --tx-peach: #ffb892;
+}
+
+[data-tone='emerald'] { --t1: #1fa575; --t2: #b8ffe3; --t3: #0a5a3f; --tx: var(--tx-emerald); }
+[data-tone='milk'] { --t1: #6b422f; --t2: #d8a98a; --t3: #2a140d; --tx: var(--tx-milk); }
+[data-tone='pistachio'] { --t1: #a9cf86; --t2: #f1f8d9; --t3: #4c6b30; --tx: var(--tx-pistachio); }
+[data-tone='peach'] { --t1: #f4a07c; --t2: #ffe6d4; --t3: #8f4426; --tx: var(--tx-peach); }
+[data-tone='burgundy'] { --t1: #7b1e3a; --t2: #eaa6bb; --t3: #26080f; --tx: var(--tx-burgundy); }
+
+/* Soft tonal glow in the corner of each section. */
+.section[data-tone] { isolation: isolate; }
+.section[data-tone]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(38% 34% at 94% 8%, color-mix(in srgb, var(--t1) 16%, transparent), transparent 72%);
+}
+.section[data-tone='pistachio']::before { background: radial-gradient(38% 34% at 6% 10%, color-mix(in srgb, var(--t1) 20%, transparent), transparent 72%); }
+
+/* Eyebrow gem + glow take the section's tone. */
+[data-tone] .eyebrow__dot {
+  background: radial-gradient(circle at 32% 28%, var(--t2), var(--t1) 60%, var(--t3));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--t1) 22%, transparent);
+}
+
+/* About: each stat label gets its own gem. */
+.stat__label::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--sg, var(--emerald));
+}
+.stat:nth-child(1) .stat__label::before { --sg: #1fa575; }
+.stat:nth-child(2) .stat__label::before { --sg: #a9cf86; }
+.stat:nth-child(3) .stat__label::before { --sg: #f4a07c; }
+.stat:nth-child(4) .stat__label::before { --sg: #b0365a; }
+
+/* Marquee gems cycle through the palette. */
+.marquee__item:nth-child(5n + 1) .marquee__gem { background: radial-gradient(circle at 32% 28%, #b8ffe3, #1fa575 60%, #0a5a3f); }
+.marquee__item:nth-child(5n + 2) .marquee__gem { background: radial-gradient(circle at 32% 28%, #ffe6d4, #f4a07c 60%, #8f4426); }
+.marquee__item:nth-child(5n + 3) .marquee__gem { background: radial-gradient(circle at 32% 28%, #f1f8d9, #a9cf86 60%, #4c6b30); }
+.marquee__item:nth-child(5n + 4) .marquee__gem { background: radial-gradient(circle at 32% 28%, #eaa6bb, #7b1e3a 60%, #26080f); }
+.marquee__item:nth-child(5n) .marquee__gem { background: radial-gradient(circle at 32% 28%, #d8a98a, #6b422f 60%, #2a140d); }
+
+/* Offerings: the open panel and its tab numbers follow the chosen offering. */
+.offer__tab:nth-child(1) .offer__num { color: var(--tx-emerald); }
+.offer__tab:nth-child(2) .offer__num { color: var(--tx-peach); }
+.offer__tab:nth-child(3) .offer__num { color: var(--tx-pistachio); }
+.offer__tab:nth-child(4) .offer__num { color: var(--tx-burgundy); }
+.offer__panel[data-tone] .offer__list li::before { background: radial-gradient(circle at 32% 28%, var(--t2), var(--t1) 60%, var(--t3)); }
+.offer__panel[data-tone] .chip { background: color-mix(in srgb, var(--t1) 16%, transparent); }
+.offer__panel[data-tone] .offer__art { background: radial-gradient(70% 70% at 30% 20%, color-mix(in srgb, var(--t1) 26%, transparent), transparent 70%), var(--surface-2); }
+
+/* Approach: each step has its own tone. */
+.step:nth-child(1) { --t1: #1fa575; --t2: #b8ffe3; --t3: #0a5a3f; --tx: var(--tx-emerald); }
+.step:nth-child(2) { --t1: #a9cf86; --t2: #f1f8d9; --t3: #4c6b30; --tx: var(--tx-pistachio); }
+.step:nth-child(3) { --t1: #f4a07c; --t2: #ffe6d4; --t3: #8f4426; --tx: var(--tx-peach); }
+.step:nth-child(4) { --t1: #7b1e3a; --t2: #eaa6bb; --t3: #26080f; --tx: var(--tx-burgundy); }
+.step__num { color: var(--tx); }
+.step[data-active='true']::before {
+  border-color: var(--t1);
+  background: radial-gradient(circle at 32% 28%, var(--t2), var(--t1) 60%);
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--t1) 22%, transparent);
+}
+
+/* Work: case-study figures take the project's tone. */
+.case__inner[data-tone] .case__stats dd { color: var(--tx); }
+.case__inner[data-tone] .chip { background: color-mix(in srgb, var(--t1) 16%, transparent); }
+
+/* FAQ: open icons rotate through the palette. */
+.acc__item:nth-child(5n + 1)[data-open='true'] .acc__icon { background: #1fa575; border-color: #1fa575; }
+.acc__item:nth-child(5n + 2)[data-open='true'] .acc__icon { background: #c76a45; border-color: #c76a45; }
+.acc__item:nth-child(5n + 3)[data-open='true'] .acc__icon { background: #7b1e3a; border-color: #7b1e3a; }
+.acc__item:nth-child(5n + 4)[data-open='true'] .acc__icon { background: #4c6b30; border-color: #4c6b30; }
+.acc__item:nth-child(5n)[data-open='true'] .acc__icon { background: #1fa575; border-color: #1fa575; }

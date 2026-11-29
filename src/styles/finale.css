@@ -1,0 +1,194 @@
+/* ==========================================================================
+   Finale: contact + BRINA footer on one shared backdrop.
+   The footer is transparent liquid glass, so this is what it refracts.
+   ========================================================================== */
+.finale {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.finale__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.finale__layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--theme-time) var(--ease);
+}
+.finale__layer--light {
+  background:
+    radial-gradient(42% 30% at 88% 88%, rgba(31, 165, 117, 0.55), transparent 70%),
+    radial-gradient(42% 32% at 8% 94%, rgba(255, 184, 140, 0.55), transparent 70%),
+    radial-gradient(40% 24% at 50% 100%, rgba(184, 216, 163, 0.8), transparent 70%),
+    linear-gradient(180deg, transparent 0%, #eef4e2 26%, #d3e8d0 64%, #b0d9c0 100%);
+}
+.finale__layer--dark {
+  background:
+    radial-gradient(42% 30% at 88% 88%, rgba(31, 165, 117, 0.6), transparent 70%),
+    radial-gradient(42% 32% at 8% 94%, rgba(168, 108, 76, 0.6), transparent 70%),
+    radial-gradient(36% 22% at 50% 100%, rgba(184, 216, 163, 0.26), transparent 70%),
+    linear-gradient(180deg, transparent 0%, #2e1b15 22%, #1c231e 66%, #0e2a20 100%);
+}
+:root[data-theme='light'] .finale__layer--dark,
+:root[data-theme='dark'] .finale__layer--light {
+  opacity: 0;
+}
+
+/* Frosted panel: same language as the footer's glass. */
+.panel {
+  position: relative;
+  border: 1px solid var(--panel-line);
+  border-radius: var(--radius);
+  background: var(--panel-bg);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5);
+  backdrop-filter: blur(22px) saturate(1.5);
+  box-shadow: inset 0 1px rgba(255, 255, 255, 0.5), 0 24px 60px var(--shadow-soft);
+}
+
+/* ---- Contact ----------------------------------------------------------- */
+.contact { padding-bottom: clamp(40px, 6vw, 80px); }
+.contact__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+@media (min-width: 960px) {
+  .contact__grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
+}
+.contact__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 144, 'SOFT' 100;
+  font-weight: 300;
+  font-size: clamp(2.4rem, 5.4vw, 4.8rem);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.contact__direct {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 28px;
+  margin-top: 30px;
+}
+.contact__mail {
+  color: var(--fg);
+  font: 600 1.15rem var(--font-body);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  color: var(--fg-soft);
+  background: var(--panel-bg);
+}
+.status i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--emerald-bright);
+  animation: ping 2.6s ease-out infinite;
+}
+@keyframes ping {
+  0% { box-shadow: 0 0 0 0 rgba(47, 209, 154, 0.6); }
+  70%, 100% { box-shadow: 0 0 0 9px rgba(47, 209, 154, 0); }
+}
+
+.contact__char {
+  display: none;
+  margin-top: 36px;
+}
+@media (min-width: 960px) {
+  .contact__char { display: block; }
+}
+
+.contact__card { padding: clamp(22px, 3.4vw, 40px); }
+
+/* ---- Form -------------------------------------------------------------- */
+.form { display: grid; gap: 20px; }
+.field { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.field label,
+.field legend {
+  padding: 0;
+  font: 700 0.72rem var(--font-brand);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--fg-soft);
+}
+.field input[type='text'],
+.field input[type='email'],
+.field select,
+.field textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+  background: var(--panel-bg);
+  color: var(--fg);
+  font: 400 1rem var(--font-body);
+  transition: border-color 0.25s, box-shadow 0.25s;
+}
+.field textarea { resize: vertical; min-height: 110px; }
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: 0;
+  border-color: var(--emerald);
+  box-shadow: 0 0 0 4px rgba(47, 209, 154, 0.22);
+}
+.field [aria-invalid='true'] { border-color: var(--signal); }
+.field__err { margin: 0; font-size: 0.84rem; color: var(--signal); }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { position: relative; cursor: pointer; }
+.pill input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.pill span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: var(--fg-soft);
+  transition: background-color 0.25s, border-color 0.25s, color 0.25s;
+}
+.pill:hover span { color: var(--fg); border-color: var(--fg); }
+.pill input:checked + span { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+.pill input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+.form__foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.form__note { margin: 0; font-size: 0.88rem; color: var(--signal); }
+
+.sent { display: grid; justify-items: start; gap: 14px; padding: clamp(12px, 3vw, 28px) 0; }
+.sent p { margin: 0; color: var(--fg-soft); }
+.sent__tick {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  color: #fff;
+  background: radial-gradient(circle at 30% 25%, #b8ffe3, #1fa575 55%, #0a5a3f);
+  box-shadow: 0 10px 28px rgba(31, 165, 117, 0.5);
+}
+.sent__tick svg { width: 26px; height: 26px; }
+.sent__title {
+  margin: 0;
+  font: 300 clamp(1.8rem, 3.4vw, 2.6rem) / 1.1 var(--font-display);
+  font-variation-settings: 'opsz' 144, 'SOFT' 100;
+  letter-spacing: -0.025em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .status i { animation: none; }
+}

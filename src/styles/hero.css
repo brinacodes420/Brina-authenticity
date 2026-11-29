@@ -1,0 +1,368 @@
+/* ==========================================================================
+   Hero
+   ========================================================================== */
+.hero {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: calc(var(--nav-h) + 12px) max(clamp(20px, 4vw, 64px), calc((100vw - 1200px) / 2)) 72px;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Two stacked backdrops cross-fade, because gradients themselves can't transition.
+   Radial only: they fade to transparent so the hero melts into the next section. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+.backdrop__layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity var(--theme-time) var(--ease);
+}
+.backdrop__layer--light {
+  background:
+    radial-gradient(60% 55% at 72% 46%, rgba(31, 165, 117, 0.16), transparent 70%),
+    radial-gradient(45% 45% at 10% 20%, rgba(184, 216, 163, 0.32), transparent 70%),
+    radial-gradient(40% 40% at 8% 100%, rgba(244, 160, 124, 0.26), transparent 70%);
+}
+.backdrop__layer--dark {
+  background:
+    radial-gradient(55% 55% at 72% 46%, rgba(47, 209, 154, 0.22), transparent 70%),
+    radial-gradient(45% 45% at 6% 100%, rgba(168, 108, 76, 0.34), transparent 70%),
+    radial-gradient(40% 35% at 14% 12%, rgba(107, 66, 47, 0.4), transparent 70%),
+    radial-gradient(30% 30% at 22% 96%, rgba(244, 160, 124, 0.2), transparent 70%);
+}
+:root[data-theme='light'] .backdrop__layer--dark,
+:root[data-theme='dark'] .backdrop__layer--light {
+  opacity: 0;
+}
+
+.hero__main {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+
+.hero__stage {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.hero__copy {
+  position: relative;
+  z-index: 1;
+  max-width: 32rem;
+}
+
+.hero__eyebrow {
+  margin-bottom: 20px;
+}
+
+.hero__title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-variation-settings: 'opsz' 144, 'SOFT' 100;
+  font-weight: 300;
+  font-size: clamp(2.3rem, 9vw, 3.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.hero__line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+.hero__line-inner {
+  display: block;
+  animation: rise 0.9s var(--ease) both;
+}
+
+.hero__support {
+  margin: clamp(14px, 2.4svh, 22px) auto 0;
+  max-width: 26rem;
+  color: var(--fg-soft);
+  font-size: 1.02rem;
+}
+
+.hero__cta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  margin-top: clamp(22px, 3.4svh, 34px);
+}
+
+@keyframes rise {
+  from { transform: translate3d(0, 105%, 0); }
+  to { transform: translate3d(0, 0, 0); }
+}
+
+.scroll-cue {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transform: translateX(-50%);
+  color: var(--fg-faint);
+  font: 700 0.68rem var(--font-brand);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.scroll-cue__line {
+  position: relative;
+  width: 1px;
+  height: 44px;
+  overflow: hidden;
+  background: var(--line);
+}
+.scroll-cue__line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  animation: cue 2.2s var(--ease) infinite;
+}
+@keyframes cue {
+  0% { transform: translateY(-100%); }
+  60%, 100% { transform: translateY(100%); }
+}
+
+@media (min-width: 900px) {
+  .hero {
+    padding-bottom: 80px;
+  }
+  .hero__main {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    column-gap: clamp(32px, 6vw, 96px);
+    text-align: left;
+  }
+  .hero__copy {
+    grid-column: 1;
+    grid-row: 1;
+    max-width: 38rem;
+  }
+.hero__stage {
+  left: auto;
+  right: 3%;
+  transform: translateY(-50%);
+}
+  .hero__title {
+    font-size: clamp(3.4rem, 6.2vw, 6.2rem);
+  }
+  .hero__support {
+    margin-left: 0;
+    font-size: 1.15rem;
+    max-width: 29rem;
+  }
+  .hero__cta {
+    justify-content: flex-start;
+  }
+  .scroll-cue {
+    display: flex;
+  }
+}
+
+/* Short landscape phones: copy beside the figure. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .hero__main {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    text-align: left;
+    column-gap: 32px;
+  }
+  .hero__copy { grid-column: 1; grid-row: 1; }
+  .hero__stage { grid-column: 2; grid-row: 1; }
+  .hero__title { font-size: clamp(1.8rem, 5vw, 2.6rem); }
+  .hero__support { margin-left: 0; font-size: 0.9rem; }
+  .hero__cta { justify-content: flex-start; }
+  .stage { height: min(64svh, 360px); }
+}
+
+/* ==========================================================================
+   Character
+   ========================================================================== */
+.stage {
+  position: relative;
+  isolation: isolate;
+  height: min(48svh, 520px);
+  aspect-ratio: 829 / 1246;
+  animation: appear 1.1s var(--ease) 0.1s both;
+}
+@media (min-width: 900px) {
+  .stage {
+    height: min(78svh, 940px);
+  }
+}
+.stage.stage--sm {
+  height: min(300px, 40svh);
+}
+
+/* Soft emerald light pooled behind the figure. */
+.stage::before {
+  content: '';
+  position: absolute;
+  inset: -18% -70%;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(24, 190, 130, 0.42), transparent 72%);
+  opacity: 0.55;
+  transition: opacity var(--theme-time) var(--ease);
+  pointer-events: none;
+}
+:root[data-theme='dark'] .stage::before {
+  opacity: 1;
+}
+
+.stage__tilt {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+.stage__float {
+  position: absolute;
+  inset: 0;
+  animation: float 7s ease-in-out infinite alternate;
+  will-change: transform;
+}
+.stage__body {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Contact shadow: a blurred ellipse that breathes opposite the float. */
+.stage__ground {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: -3.5%;
+  height: 5%;
+  border-radius: 50%;
+  background: var(--shadow);
+  filter: blur(14px);
+  animation: ground 7s ease-in-out infinite alternate;
+  transition: background-color var(--theme-time) var(--ease);
+}
+
+/* Eyes: positioned in image-space percentages so they scale with the figure. */
+.eyes {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+  pointer-events: none;
+}
+.eye {
+  position: absolute;
+  top: 26.7%;
+  width: 5.7%;
+  height: 7.4%;
+  border-radius: 50%;
+  background: #000;
+  translate: -50% -50%;
+  transform-origin: center;
+  animation: blink 6.5s infinite;
+}
+.eye--left { left: 37.3%; }
+.eye--right { left: 62.4%; }
+
+/* One single blink, then a quick double blink, then a long pause. */
+@keyframes blink {
+  0%, 36%, 40%, 70%, 73.5%, 76.5%, 80%, 100% { transform: scale3d(1, 1, 1); }
+  38%, 72%, 78% { transform: scale3d(1.06, 0.06, 1); }
+}
+@keyframes float {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(0, -2.2%, 0); }
+}
+@keyframes ground {
+  from { transform: scale3d(1, 1, 1); opacity: 1; }
+  to { transform: scale3d(0.86, 0.9, 1); opacity: 0.7; }
+}
+@keyframes appear {
+  from { opacity: 0; transform: translate3d(0, 14px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+/* ==========================================================================
+   Marquee
+   ========================================================================== */
+.marquee {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(18px, 3vw, 34px);
+  border-block: 1px solid var(--line);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee__track {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+.marquee:hover .marquee__track {
+  animation-play-state: paused;
+}
+.marquee__item {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(18px, 3vw, 40px);
+  padding-right: clamp(18px, 3vw, 40px);
+}
+.marquee__word {
+  font: 800 clamp(1.8rem, 5vw, 3.6rem) / 1 var(--font-brand);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--line-strong);
+  white-space: nowrap;
+}
+.marquee__word--solid {
+  color: var(--fg);
+  -webkit-text-stroke: 0;
+}
+.marquee__gem {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 28%, #b8ffe3, var(--emerald) 60%, var(--emerald-deep));
+}
+@keyframes marquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .stage__float,
+  .stage__ground,
+  .hero__line-inner,
+  .eye,
+  .scroll-cue__line::after,
+  .marquee__track {
+    animation: none;
+  }
+  .toggle__thumb {
+    transition: none;
+  }
+}

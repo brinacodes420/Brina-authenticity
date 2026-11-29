@@ -1,0 +1,66 @@
+/* Entrance */
+.bf-inner { opacity: 0; transform: translateY(40px); transition: opacity .9s cubic-bezier(.22, 1, .36, 1), transform .9s cubic-bezier(.22, 1, .36, 1); }
+.bf[data-in="true"] .bf-inner { opacity: 1; transform: none; }
+
+/* ---------- Clear liquid glass container ---------- */
+.lg-wrap { position: relative; }
+.lg-wrap::before { content: ""; position: absolute; inset: 3% 2% -2%; z-index: -1; border-radius: 40px; background: rgba(0, 0, 0, .3); filter: blur(40px); }
+.lg-glass { position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  background:
+    radial-gradient(340px circle at var(--mx, 18%) var(--my, 0%), rgba(255, 255, 255, .16), transparent 65%),
+    linear-gradient(115deg, transparent 16%, rgba(255, 255, 255, .07) 22%, transparent 29%, transparent 60%, rgba(255, 255, 255, .05) 65%, transparent 72%),
+    radial-gradient(70% 45% at 8% 0%, rgba(255, 255, 255, .12), transparent 62%),
+    linear-gradient(160deg, var(--glass-hi), var(--glass) 55%, rgba(255, 255, 255, .02));
+  -webkit-backdrop-filter: blur(3px) saturate(1.8) brightness(1.06); backdrop-filter: blur(3px) saturate(1.8) brightness(1.06);
+  box-shadow: inset 0 0 50px rgba(255, 255, 255, .05), inset 0 1px 0 rgba(255, 255, 255, .35); }
+.lg-content { position: relative; z-index: 1; padding: clamp(2.75rem, 5vw, 4.5rem) clamp(1.1rem, 3.2vw, 3rem) clamp(1.5rem, 3vw, 2.25rem); }
+.lg-sheen { position: absolute; top: 0; bottom: 0; left: 0; width: 45%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .12), transparent);
+  transform: translateX(-120%) skewX(-14deg); animation: lg-sheen 12s ease-in-out infinite; }
+.lg-caustic { position: absolute; inset: -15%; opacity: .5; will-change: transform; animation: lg-flow 18s ease-in-out infinite alternate;
+  background: radial-gradient(34% 22% at 25% 30%, rgba(255, 255, 255, .14), transparent 70%), radial-gradient(30% 24% at 70% 62%, rgba(190, 215, 255, .12), transparent 70%), radial-gradient(22% 16% at 48% 85%, rgba(255, 255, 255, .1), transparent 70%); }
+.lg-outline { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+
+/* ---------- The one liquid bubble (clear centre, bright rim) ---------- */
+.lb { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+.ln-bubble { position: absolute; left: 0; top: 0; border-radius: 999px; opacity: 0; transition: opacity .25s; will-change: transform, width, height;
+  -webkit-backdrop-filter: saturate(1.4) brightness(1.1); backdrop-filter: saturate(1.4) brightness(1.1);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .22), 0 0 16px rgba(255, 255, 255, .12); }
+.ln-bubble[data-on="true"] { opacity: 1; }
+.ln-bubble-glass { position: absolute; inset: 0; border-radius: inherit; filter: url(#brina-wave);
+  background: radial-gradient(120% 140% at 30% -10%, rgba(255, 255, 255, .24), transparent 52%), rgba(255, 255, 255, .02);
+  border: 1.5px solid rgba(255, 255, 255, .85);
+  box-shadow: inset 0 0 14px rgba(255, 255, 255, .4), inset 0 2px 3px rgba(255, 255, 255, .9), inset 0 -6px 10px rgba(130, 160, 185, .28); }
+.ln-bubble-glass::before { content: ""; position: absolute; left: 12%; top: 9%; width: 40%; height: 26%; border-radius: 50%; transform: rotate(-7deg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, 0)); }
+.ln-bubble-glass::after { content: ""; position: absolute; right: 12%; bottom: 13%; width: 13%; height: 22%; border-radius: 50%; background: rgba(255, 255, 255, .5); filter: blur(1px); }
+.ln-bubble[data-on="true"] .ln-bubble-glass { animation: ln-pop .5s cubic-bezier(.3, 1.6, .5, 1); }
+.ln-bubble .ln-bubble-glass.is-splash { animation: ln-squish .65s cubic-bezier(.3, 1.5, .5, 1); }
+
+
+/* ---------- 3D clear-glass wordmark ---------- */
+.wm { position: relative; width: 100%; margin-top: clamp(.5rem, 2vw, 1.5rem); }
+.wm-svg, .wm-face { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.wm-glyph { font-family: var(--display); font-weight: 800; letter-spacing: -.035em; }
+.wm-face { background:
+    linear-gradient(180deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .05) 38%, rgba(150, 175, 190, .1) 70%, rgba(255, 255, 255, .1) 100%),
+    repeating-linear-gradient(105deg, rgba(255, 255, 255, 0) 0 40px, rgba(255, 255, 255, .08) 52px, rgba(255, 255, 255, 0) 70px),
+    rgba(255, 255, 255, .02); }
+.wm-sweep { animation: wm-sweep 9s ease-in-out infinite; }
+
+/* Water surface (canvas, drawn by LiquidWater) */
+.lw { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+
+.spin { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes lg-sheen { 0%, 55% { transform: translateX(-120%) skewX(-14deg); } 100% { transform: translateX(330%) skewX(-14deg); } }
+@keyframes lg-flow { from { transform: translate3d(-4%, -2%, 0) scale(1); } to { transform: translate3d(5%, 3%, 0) scale(1.08); } }
+@keyframes ln-pop { from { transform: scale(.6); opacity: .3; } to { transform: none; opacity: 1; } }
+@keyframes ln-squish { 0% { transform: none; } 22% { transform: scale(.86, .74); } 58% { transform: scale(1.08, 1.14); } 100% { transform: none; } }
+@keyframes wm-sweep { 0%, 58% { transform: translateX(calc(var(--wmw) * -.3)) skewX(-18deg); } 100% { transform: translateX(calc(var(--wmw) * 1.1)) skewX(-18deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .bf-inner { opacity: 1; transform: none; transition: none; }
+  .lg-sheen, .lg-caustic, .bf-status i, .spin, .wm-sweep, .ln-bubble[data-on="true"] .ln-bubble-glass, .ln-bubble .ln-bubble-glass.is-splash { animation: none !important; }
+  .lw { display: none; }
+  .ln-bubble-glass { filter: none; } .bf-knob { transition: none; }
+}

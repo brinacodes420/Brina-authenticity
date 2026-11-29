@@ -1,0 +1,39 @@
+.holo-mosaic-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 500px;
+  overflow: hidden;
+}
+
+.holo-mosaic-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.offerings {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.offerings__holo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.offerings__holo canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.offerings > .wrap {
+  position: relative;
+  z-index: 1;
+}
