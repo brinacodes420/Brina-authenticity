@@ -11,6 +11,7 @@ import {
 } from 'react';
 
 import '../styles/GooeyNav.css';
+import GlassSurface from './GlassSurface';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -123,10 +124,17 @@ const THEMES: Record<Palette, Record<string, string>> = {
 };
 
 const PILLS: Record<Palette, { color: string; hover: string; shadow: number }> = {
-  dark: { color: '#f4f4f5', hover: 'rgba(255, 255, 255, 0.08)', shadow: 0.4 },
-  light: { color: '#27272a', hover: 'rgba(24, 24, 27, 0.06)', shadow: 0.2 }
+  dark: {
+    color: '#10B981',
+    hover: 'rgba(16, 185, 129, 0.16)',
+    shadow: 0.4
+  },
+  light: {
+    color: '#10B981',
+    hover: 'rgba(16, 185, 129, 0.12)',
+    shadow: 0.2
+  }
 };
-
 const SIZES: Record<Size, string> = { sm: 'gooey-nav--sm', md: 'gooey-nav--md', lg: 'gooey-nav--lg' };
 
 const DEFAULT_ITEMS: GooeyNavItem[] = [
@@ -889,7 +897,20 @@ const GooeyNav = ({
       );
     });
 
-  return (
+ 
+return (
+  <GlassSurface
+    width="max-content"
+    height="auto"
+    borderRadius={999}
+    borderWidth={0.045}
+    brightness={100}
+    opacity={1}
+    blur={1}
+    backgroundOpacity={0}
+    saturation={1.15}
+    className="gooey-nav-glass"
+  >
     <nav
       className={`gooey-nav ${SIZES[size] ?? SIZES.md}${frame ? ' gooey-nav--framed' : ''} ${className}`.trim()}
       style={{ ...THEMES[palette], '--gn-pill': pillColor, '--gn-active-ink': textColor, ...style } as CSSProperties}
@@ -906,7 +927,7 @@ const GooeyNav = ({
         </ul>
       </div>
     </nav>
-  );
-};
-
+  </GlassSurface>
+);
+}
 export default GooeyNav;

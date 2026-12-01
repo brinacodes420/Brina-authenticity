@@ -137,3 +137,22 @@
     color: var(--gn-ink);
   }
 }
+
+.gooey-nav-glass {
+  flex: 0 0 auto;
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.gooey-nav-glass .glass-surface__content {
+  display: block;
+  width: max-content;
+  height: auto;
+  padding: 5px;
+  overflow: visible;
+}
+
+.gooey-nav-glass .gooey-nav__stage {
+  width: max-content;
+  max-width: 100%;
+}

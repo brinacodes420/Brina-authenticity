@@ -100,7 +100,7 @@ export default function Nav({ theme, onToggleTheme }: Props) {
             activeIndex={activeIndex}
             theme={theme === 'light' ? 'light' : 'dark'}
             size="md"
-            frame={true}
+            frame={false}
             animationTime={600}
           />
         </div>

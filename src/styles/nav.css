@@ -94,6 +94,7 @@
   --gn-font: 13px;
   --gn-x: 13px;
   --gn-y: 9px;
+  --gn-pill: #10B981;
 }
 
 .nav__links .gooey-nav__stage {
@@ -119,10 +120,53 @@
   white-space: nowrap;
 }
 
+
+/* GOOEY NAV — CLEAR LIQUID GLASS PILL */
 .nav__links .gooey-nav--framed {
-  -webkit-backdrop-filter: blur(5px) saturate(1.4);
-  backdrop-filter: blur(5px) saturate(1.4);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+
+  background: rgba(255, 255, 255, 0.035) !important;
+
+  border: 1px solid rgba(210, 255, 235, 0.30) !important;
+  border-radius: 999px;
+
+  -webkit-backdrop-filter: blur(2px) saturate(1.4);
+  backdrop-filter: blur(2px) saturate(1.4);
+
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.18),
+    inset 0 -1px 1px rgba(16, 185, 129, 0.08),
+    0 8px 24px rgba(0, 0, 0, 0.10);
+
+  transition:
+    background 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
 }
+
+.nav__links .gooey-nav--framed::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+
+  background:
+    radial-gradient(
+      ellipse at 20% 0%,
+      rgba(255, 255, 255, 0.14),
+      transparent 55%
+    ),
+    radial-gradient(
+      ellipse at 85% 100%,
+      rgba(16, 185, 129, 0.07),
+      transparent 55%
+    );
+}
+
 
 /* THEME TOGGLE */
 .nav__actions {
