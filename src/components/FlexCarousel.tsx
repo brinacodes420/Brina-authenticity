@@ -37,6 +37,7 @@ export interface FlexCarouselProps extends Partial<PresetValues> {
   intro?: CarouselIntro;
   cardHeight?: number;
   gap?: number;
+  onReveal?: () => void;
   radius?: number;
   fit?: CardFit;
   squeeze?: number;
@@ -124,6 +125,7 @@ interface Engine {
 interface Callbacks {
   onChange?: (index: number, item: FlexCarouselItem) => void;
   onSelect?: (index: number, item: FlexCarouselItem) => void;
+  onReveal?: () => void;
 }
 
 const photo = (id: string) => `https://images.unsplash.com/${id}?w=1200&q=80&auto=format&fit=max`;
@@ -397,12 +399,13 @@ const FlexCarousel = ({
   followCursor,
   squeeze = 0.2,
   focusOnClick = true,
-  autoplay = false,
+  autoplay = true,
   interval = 4,
   captions = true,
   captureWheel = true,
   onChange,
   onSelect,
+  onReveal,
   className = '',
   style
 }: FlexCarouselProps) => {
@@ -410,7 +413,7 @@ const FlexCarousel = ({
   const settingsRef = useRef<Settings | null>(null);
   const itemsRef = useRef<FlexCarouselItem[]>(items);
   const engineRef = useRef<Engine | null>(null);
-  const callbacksRef = useRef<Callbacks>({ onChange, onSelect });
+  const callbacksRef = useRef<Callbacks>({ onChange, onSelect, onReveal });
   const [active, setActive] = useState(0);
   const [revealed, setRevealed] = useState(false);
   const [focusOpen, setFocusOpen] = useState(false);
@@ -424,7 +427,7 @@ const FlexCarousel = ({
 
   useEffect(() => {
     itemsRef.current = list;
-    callbacksRef.current = { onChange, onSelect };
+    callbacksRef.current = { onChange, onSelect, onReveal };
     settingsRef.current = {
       intro,
       cardHeight,
@@ -556,6 +559,8 @@ const FlexCarousel = ({
     let interactedAt = -Infinity;
     let autoplayAt = performance.now();
     let hasFocus = false;
+    let revealSent = false;
+    let autoSteps = 0;
     let deform = 0;
     let deformVel = 0;
     let layout: Metrics | null = null;
@@ -924,23 +929,30 @@ const FlexCarousel = ({
       }
 
       if (
-        s.autoplay &&
-        !reducedMotion &&
-        introState.done &&
-        focus.target === 0 &&
-        focus.t < 0.01 &&
-        !pointer.over &&
-        !pointer.down &&
-        !hasFocus &&
-        mode === 'spring' &&
-        Math.abs(goal - pos) < 1 &&
-        now - interactedAt > 3000 &&
-        now - autoplayAt > s.interval * 1000
-      ) {
-        autoplayAt = now;
-        step(m, 1);
-      }
-      if (s.autoplay && !reducedMotion) animating = true;
+  s.autoplay &&
+  !reducedMotion &&
+  introState.done &&
+  focus.target === 0 &&
+  focus.t < 0.01 &&
+  !pointer.over &&
+  !pointer.down &&
+  !hasFocus &&
+  mode === 'spring' &&
+  Math.abs(goal - pos) < 1 &&
+  now - interactedAt > 3000 &&
+  now - autoplayAt > s.interval * 1000
+) {
+  autoplayAt = now;
+
+  if (autoSteps < 7) {
+    step(m, 1);
+    autoSteps++;
+  } else {
+    openFocus(activeIndex);
+  }
+}
+
+if (s.autoplay && !reducedMotion) animating = true;
 
       const travel = Math.abs(pos - lastPos) / dt;
       lastPos = pos;
@@ -964,10 +976,19 @@ const FlexCarousel = ({
       } else {
         animating = true;
       }
-      const focusAmount = clamp01(focus.t);
-      const focusEase = easeInOut(focusAmount);
+    if (focus.target === 1 && focus.t === 1 && !revealSent) {
+  revealSent = true;
+  callbacksRef.current.onReveal?.();
+}
+
+const focusAmount = clamp01(focus.t);
+const focusEase = easeInOut(focusAmount);
       const focusW = focus.index >= 0 && focus.index < n ? m.widths[focus.index] : m.cardH;
-      const focusScale = Math.max(1, Math.min(1.3, (height * 0.84) / m.cardH, (width * 0.92) / focusW));
+      const focusScale = Math.max(
+      1,
+      (width / focusW) * 1.03,
+      (height / m.cardH) * 1.03
+    );
       const nextLift = 1 + (focusScale - 1) * focusEase;
       if (Math.abs(nextLift - lift) > 0.0005) {
         lift = nextLift;
@@ -1373,6 +1394,7 @@ const FlexCarousel = ({
     <div
       ref={containerRef}
       className={`flex-carousel ${className}`.trim()}
+      data-focus-open={focusOpen ? 'true' : 'false'}
       style={{ ...style, '--flex-carousel-half': `${Math.min(Math.max(cardHeight, 0.05), 1) * 50}%` } as CSSProperties}
       role="region"
       aria-roledescription="carousel"

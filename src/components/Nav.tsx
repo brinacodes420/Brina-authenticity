@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import ThemeToggle from './ThemeToggle'
+import GooeyNav from './GooeyNav'
 import { useActiveSection } from '../hooks/useActiveSection'
 import { NAV_LINKS, NAV_SECTION_IDS } from '../data/content'
 import type { Theme } from '../hooks/useTheme'
@@ -16,7 +17,11 @@ export default function Nav({ theme, onToggleTheme }: Props) {
 
   const active = useActiveSection(NAV_SECTION_IDS)
 
-  // Change the logo according to the selected theme.
+  const activeIndex = Math.max(
+    0,
+    NAV_LINKS.findIndex((link) => link.id === active)
+  )
+
   const logo =
     theme !== 'light'
       ? '/images/brina-dark.png'
@@ -26,15 +31,11 @@ export default function Nav({ theme, onToggleTheme }: Props) {
     const onScroll = () => setScrolled(window.scrollY > 24)
 
     onScroll()
-
     window.addEventListener('scroll', onScroll, { passive: true })
 
-    return () => {
-      window.removeEventListener('scroll', onScroll)
-    }
+    return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  // Escape closes the menu; widening the viewport resets it.
   useEffect(() => {
     if (!open) return
 
@@ -55,7 +56,6 @@ export default function Nav({ theme, onToggleTheme }: Props) {
     }
   }, [open])
 
-  // Lock page scroll behind the open mobile menu.
   useEffect(() => {
     document.body.style.overflow = open ? 'hidden' : ''
 
@@ -73,65 +73,63 @@ export default function Nav({ theme, onToggleTheme }: Props) {
       data-open={open}
     >
       <div className="nav__bar">
+
         <div className="nav__glass" aria-hidden="true">
-        <span className="nav__caustic" />
-        <span className="nav__sheen" />
-      </div>
+          <span className="nav__caustic" />
+          <span className="nav__sheen" />
+        </div>
+
+        {/* LEFT: LOGO */}
         <a
           href="#overview"
-          className="logo"
+          className="logo nav__logo"
           aria-label="Brina, back to top"
           onClick={close}
         >
-          <img
-            src={logo}
-            alt=""
-            className="logoo"
-          />
+          <img src={logo} alt="" className="logoo" />
           Brina
         </a>
 
-        <nav className="nav__links" aria-label="Primary">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.id}
-              href={`#${link.id}`}
-              className="nav__link"
-              aria-current={
-                active === link.id ? 'true' : undefined
-              }
-            >
-              {link.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="nav__actions">
-          <a
-            href="#contact"
-            className="btn btn--emerald btn--sm nav__cta"
-          >
-            Start a project
-          </a>
-
-          <ThemeToggle
-            theme={theme}
-            onToggle={onToggleTheme}
+        {/* CENTRE: GOOEY NAVIGATION */}
+        <div className="nav__links">
+          <GooeyNav
+            items={NAV_LINKS.map((link) => ({
+              label: link.label,
+              href: `#${link.id}`,
+            }))}
+            activeIndex={activeIndex}
+            theme={theme === 'light' ? 'light' : 'dark'}
+            size="md"
+            frame={true}
+            animationTime={600}
           />
-
-          <button
-            type="button"
-            className="burger"
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            onClick={() => setOpen((v) => !v)}
-          >
-            <span />
-            <span />
-          </button>
         </div>
 
+        {/* RIGHT: ACTIONS */}
+       <div className="nav__actions">
+  <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+
+  <button
+    type="button"
+    className="burger"
+    aria-expanded={open}
+    aria-controls="mobile-menu"
+    aria-label={open ? 'Close menu' : 'Open menu'}
+    onClick={() => setOpen((v) => !v)}
+  >
+    <span />
+    <span />
+  </button>
+</div>
+
+<a
+  href="#contact"
+  className="btn btn--emerald btn--sm nav__cta nav__cta--desktop"
+>
+  Start a project
+</a>
+
+        {/* MOBILE MENU */}
         <nav
           id="mobile-menu"
           className="menu"
@@ -160,6 +158,7 @@ export default function Nav({ theme, onToggleTheme }: Props) {
             Start a project
           </a>
         </nav>
+
       </div>
     </header>
   )

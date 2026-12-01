@@ -117,17 +117,19 @@
   padding: 14px 20px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: transparent;
+  background: rgba(255, 255, 255, 0.112);
+  backdrop-filter: blur(99px);
   color: var(--fg-soft);
   font: 500 1rem var(--font-body);
   text-align: left;
   cursor: pointer;
   transition: background-color 0.3s var(--ease), color 0.3s, border-color 0.3s, padding 0.3s var(--ease);
 }
-.offer__tab:hover { color: var(--fg); }
+.offer__tab:hover { color: var(--fg);  }
 .offer__tab[aria-selected='true'] {
   color: var(--fg);
-  background: var(--accent-soft);
+  background:rgba(16, 50, 50, 0.205);
+  backdrop-filter: blur(90px);
   border-color: var(--accent);
 }
 .offer__num {

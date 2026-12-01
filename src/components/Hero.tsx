@@ -1,6 +1,8 @@
 
+import { useEffect, useRef, useState } from 'react'
 import Character from './Character'
-import Reveal from './Reveal'
+import MoltenMetal from './MoltenMetal'
+import GlassSurface from './GlassSurface'
 
 const COPY = {
   eyebrow: 'Beyond the ordinary',
@@ -11,79 +13,118 @@ const COPY = {
 }
 
 export default function Hero() {
+  const heroRef = useRef<HTMLElement | null>(null)
+  const [isRevealed, setIsRevealed] = useState(false)
+
+useEffect(() => {
+  const section = heroRef.current
+  if (!section) return
+
+  if (!('IntersectionObserver' in window)) {
+    setIsRevealed(true)
+    return
+  }
+
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) {
+        setIsRevealed(true)
+        observer.disconnect()
+      }
+    },
+    {
+      threshold: 0,
+      rootMargin: '0px 0px -5% 0px',
+    }
+  )
+
+  observer.observe(section)
+
+  return () => observer.disconnect()
+}, [])
+
   return (
-    <section id="overview" className="hero" aria-labelledby="hero-title">
-      <div className="backdrop" aria-hidden="true">
-        <div className="backdrop__layer backdrop__layer--light" />
-        <div className="backdrop__layer backdrop__layer--dark" />
-      </div>
+    <section
+      ref={heroRef}
+      id="overview"
+      className={`hero ${isRevealed ? 'is-revealed' : ''}`}
+      aria-labelledby="hero-title"
+    >
+<div className="hero__molten">
+  <MoltenMetal
+    colors={['#064E3B', '#10B981', '#34D399']}
+    coreColor="#D1FAE5"
+    backgroundColor="transparent"
+    speed={0.5}
+    brightness={0.8}
+    opacity={1}
+  />
+</div>
+
+<div className="backdrop" aria-hidden="true" />
 
       <div className="hero__main">
-        <div className="hero__stage">
+        {/* Character stays independent of the glass panel */}
+        <div className="hero__stage" aria-hidden="true">
           <Character />
         </div>
 
-        <div className="hero__copy">
-          <p className="eyebrow hero__eyebrow">
-            <span className="eyebrow__dot" aria-hidden="true" />
-            {COPY.eyebrow}
-          </p>
+        {/* Glass surrounds the copy only */}
+        <div className="hero__glass">
+          <GlassSurface
+            width="100%"
+            height="auto"
+            borderRadius={28}
+            brightness={35}
+            opacity={0.2}
+            blur={3}
+            backgroundOpacity={0.025}
+            saturation={1.4}
+            className="hero__glass"
+          >
+            <div className="hero__copy">
+              {/* keep all your existing hero content here */}
+            </div>
+          </GlassSurface>
+          <div className="hero__copy">
+            <p className="eyebrow hero__eyebrow reveal-item reveal-1">
+              {COPY.eyebrow}
+            </p>
 
-          <h1 className="hero__title" id="hero-title">
-            {COPY.heading.map((line, i) => (
-              <span className="hero__line" key={line}>
-                <span
-                  className="hero__line-inner"
-                  style={{ animationDelay: `${0.15 + i * 0.12}s` }}
-                >
-                  {line}
+            <h1 id="hero-title" className="hero__title reveal-item reveal-2">
+              {COPY.heading.map((line, index) => (
+                <span className="hero__line" key={line}>
+                  <span className="hero__line-inner">
+                    {line}
+                  </span>
                 </span>
-              </span>
-            ))}
-          </h1>
+              ))}
+            </h1>
 
-          <p className="hero__support">{COPY.support}</p>
+            <p className="hero__support reveal-item reveal-3">
+              {COPY.support}
+            </p>
 
-          <p className="hero__tagline">{COPY.tagline}</p>
+            <p className="hero__tagline reveal-item reveal-4">
+              {COPY.tagline}
+            </p>
 
-          <div className="hero__cta">
-            <a href="#work" className="btn btn--emerald">
-              Explore my work
-              <Arrow />
-            </a>
+            <div className="hero__cta reveal-item reveal-5">
+              <a href="#work" className="button button--primary">
+                Explore my work
+              </a>
 
-            <a href="#contact" className="btn btn--ghost">
-              Let's connect
-            </a>
+              <a href="#contact" className="button button--secondary">
+                Let's connect
+              </a>
+            </div>
           </div>
         </div>
       </div>
 
-      <a
-        href="#about"
-        className="scroll-cue"
-        aria-label="Scroll to the next section"
-      >
-        <span className="scroll-cue__line" aria-hidden="true" />
-        Scroll
+      <a className="scroll-cue" href="#about" aria-label="Scroll to about">
+        <span />
       </a>
     </section>
-  )
-}
-
-function Arrow() {
-  return (
-    <svg
-      className="btn__icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12h14M13 6l6 6-6 6" />
-    </svg>
   )
 }
