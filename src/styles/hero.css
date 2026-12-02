@@ -874,3 +874,221 @@
 .hero__glass .glass-surface__rim {
   opacity: 0.35;
 }
+
+
+/* ==========================================================================
+   PILLNAV-INSPIRED BUTTON ANIMATION
+   ========================================================================== */
+
+.hero__cta .button {
+  --button-roll: 140%;
+  --button-fill: #10b981;
+  --button-hover-ink: #02130d;
+
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Original text */
+.hero__cta .button__face {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Incoming text */
+.hero__cta .button__face-alt {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--button-hover-ink);
+
+  transform: translateY(var(--button-roll));
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+
+  pointer-events: none;
+}
+
+/* Circular fill */
+.hero__cta .button__fill {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 1;
+
+  width: 160%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+
+  background: var(--button-fill);
+
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform .55s cubic-bezier(.22, 1, .36, 1);
+
+  pointer-events: none;
+}
+
+/* Primary button */
+.hero__cta .button--primary {
+  --button-fill: #d1fae5;
+  --button-hover-ink: #03291d;
+}
+
+/* Secondary button */
+.hero__cta .button--secondary {
+  --button-fill: #10b981;
+  --button-hover-ink: #02130d;
+}
+
+/* Hover */
+@media (hover: hover) {
+  .hero__cta .button:hover .button__face {
+    transform: translateY(calc(var(--button-roll) * -1));
+  }
+
+  .hero__cta .button:hover .button__face-alt {
+    transform: translateY(0);
+  }
+
+  .hero__cta .button:hover .button__fill {
+    transform: translate(-50%, -50%) scale(1);
+  }
+
+  .hero__cta .button:hover {
+    transform: translateY(-2px);
+  }
+}
+
+/* Press */
+.hero__cta .button:active {
+  transform: scale(.95);
+}
+
+/* Keyboard focus */
+.hero__cta .button:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 4px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero__cta .button,
+  .hero__cta .button__face,
+  .hero__cta .button__face-alt,
+  .hero__cta .button__fill {
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   NAVIGATION CTA — PILLNAV-INSPIRED ANIMATION
+   ========================================================================== */
+
+.nav__cta,
+.menu__cta {
+  --button-roll: 140%;
+  --button-fill: #d1fae5;
+  --button-hover-ink: #03291d;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* Original text */
+.nav__cta .button__face,
+.menu__cta .button__face {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+}
+
+/* Incoming text */
+.nav__cta .button__face-alt,
+.menu__cta .button__face-alt {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  color: var(--button-hover-ink);
+  transform: translateY(var(--button-roll));
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+
+/* Circular fill */
+.nav__cta .button__fill,
+.menu__cta .button__fill {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  z-index: 1;
+  width: 160%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--button-fill);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform .55s cubic-bezier(.22, 1, .36, 1);
+  pointer-events: none;
+}
+
+/* Hover animation */
+@media (hover: hover) {
+  .nav__cta:hover .button__face,
+  .menu__cta:hover .button__face {
+    transform: translateY(calc(var(--button-roll) * -1));
+  }
+
+  .nav__cta:hover .button__face-alt,
+  .menu__cta:hover .button__face-alt {
+    transform: translateY(0);
+  }
+
+  .nav__cta:hover .button__fill,
+  .menu__cta:hover .button__fill {
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Press effect */
+.nav__cta:active,
+.menu__cta:active {
+  transform: scale(.95);
+}
+
+/* Keyboard focus */
+.nav__cta:focus-visible,
+.menu__cta:focus-visible {
+  outline: 2px solid #34d399;
+  outline-offset: 4px;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .nav__cta .button__face,
+  .nav__cta .button__face-alt,
+  .nav__cta .button__fill,
+  .menu__cta .button__face,
+  .menu__cta .button__face-alt,
+  .menu__cta .button__fill {
+    transition: none !important;
+  }
+}
+
+

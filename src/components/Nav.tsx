@@ -122,12 +122,16 @@ export default function Nav({ theme, onToggleTheme }: Props) {
   </button>
 </div>
 
-<a
-  href="#contact"
-  className="btn btn--emerald btn--sm nav__cta nav__cta--desktop"
->
-  Start a project
-</a>
+    <a
+      href="#contact"
+      className="btn btn--emerald btn--sm nav__cta nav__cta--desktop"
+    >
+      <span className="button__face">Start a project</span>
+      <span className="button__face-alt" aria-hidden="true">
+        Start a project
+      </span>
+      <span className="button__fill" aria-hidden="true" />
+    </a>
 
         {/* MOBILE MENU */}
         <nav
@@ -150,13 +154,17 @@ export default function Nav({ theme, onToggleTheme }: Props) {
             </a>
           ))}
 
-          <a
-            href="#contact"
-            className="btn btn--emerald menu__cta"
-            onClick={close}
-          >
-            Start a project
-          </a>
+      <a
+        href="#contact"
+        className="btn btn--emerald menu__cta"
+        onClick={close}
+      >
+        <span className="button__face">Start a project</span>
+        <span className="button__face-alt" aria-hidden="true">
+          Start a project
+        </span>
+        <span className="button__fill" aria-hidden="true" />
+      </a>
         </nav>
 
       </div>
