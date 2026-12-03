@@ -5,7 +5,7 @@ import type { CSSProperties } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-import '../styles/BlobCursor.css';
+import '../styles/blobcursor.css';
 
 type Material = 'chrome' | 'jelly' | 'pearl' | 'ink';
 type Blend = 'normal' | 'difference' | 'exclusion' | 'multiply' | 'screen' | 'overlay';

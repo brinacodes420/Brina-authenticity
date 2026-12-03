@@ -19,7 +19,7 @@ export default function TextReveal() {
       ].join(',')
     )
 
-    elements.forEach((element, index) => {
+    elements.forEach((element) => {
       if (element.closest('[data-no-text-reveal]')) return
 
       element.classList.add('text-rise')
