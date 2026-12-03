@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 
 import Nav from './components/Nav'
@@ -21,23 +20,13 @@ export default function App() {
 
   return (
     <>
-      <BlobCursor
-        material="chrome"
-        color="#10b981"
-        size={55}
-        trail={16}
-        lag={0.55}
-        goo={0.9}
-        stretch={0.6}
-        wobble={0.8}
-        shine={1}
-        hideCursor
-        splash={false}
-        blend="normal"
-      />
+      <BlobCursor />
 
       <div className="brina-website">
-        {!showLoader && <Nav theme={theme} onToggleTheme={toggle} />}
+        {!showLoader && (
+          <Nav theme={theme} onToggleTheme={toggle} />
+        )}
+
         <Hero />
         <Marquee />
         <About />

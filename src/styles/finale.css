@@ -148,10 +148,6 @@
   transition: border-color 0.25s, box-shadow 0.25s;
 }
 
-.brii::placeholder
-{
-  color: azure;
-}
 
 .field textarea { resize: vertical; min-height: 110px; }
 .field input:focus,
@@ -207,4 +203,40 @@
 
 @media (prefers-reduced-motion: reduce) {
   .status i { animation: none; }
+}
+.work-arc {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+  background: #17251f;
+}
+
+.work-arc__gallery {
+  width: 100%;
+  min-height: 100svh;
+}
+/* ArcGallery sizing fix */
+.work-arc__gallery {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+.work-arc__gallery > div {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+.work-arc__gallery canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
 }

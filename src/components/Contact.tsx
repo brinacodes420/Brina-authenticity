@@ -131,6 +131,7 @@ export default function Contact() {
                     type="text"
                     autoComplete="name"
                     placeholder='Your Name'
+                    className='brii'
                     value={values.name}
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? `${uid}-name-err` : undefined}
