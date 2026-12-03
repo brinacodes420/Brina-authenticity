@@ -95,11 +95,17 @@ const MAX_DROPS = 96;
 const MAX_PARTS = 48;
 const DROP_LIFE = 30;
 
-// Adjust this to control how see-through the cursor is.
-const BLOB_OPACITY = 0.22;
+const BLOB_OPACITY = 0.10;
 
 const MATERIALS: Material[] = ['chrome', 'jelly', 'pearl', 'ink'];
-const BLENDS: Blend[] = ['normal', 'difference', 'exclusion', 'multiply', 'screen', 'overlay'];
+const BLENDS: Blend[] = [
+  'normal',
+  'difference',
+  'exclusion',
+  'multiply',
+  'screen',
+  'overlay'
+];
 
 const INTERACTIVE =
   'a, button, input, select, textarea, label, summary, [role="button"], [data-blob-grow]';
@@ -280,15 +286,15 @@ const createBody = (): Body => ({
 
 const BlobCursor = ({
   material = 'chrome',
-  color = '#3B82F6',
-  size = 140,
+  color = '#51f63b52',
+  size = 50,
   morph = 0,
   morphSpeed = 0.4,
   depth = 1,
   trail = 16,
   lag = 0.55,
   goo = 1,
-  stretch = 0.6,
+  stretch = 0.8,
   wobble = 1,
   drip = 0,
   splash = true,
@@ -366,7 +372,249 @@ const BlobCursor = ({
     canvas.setAttribute('aria-hidden', 'true');
     root.appendChild(canvas);
 
-    const scene = new THREE.Scene();
+
+// Liquid text refraction layer.
+const magnifier = document.createElement('div');
+magnifier.className = 'blob-cursor-lens';
+magnifier.style.display = 'none';
+
+const mirror = document.createElement('div');
+mirror.className = 'blob-cursor-mirror';
+
+magnifier.appendChild(mirror);
+root.appendChild(magnifier);
+
+// Create the SVG displacement filter in the actual DOM.
+const svgNS = 'http://www.w3.org/2000/svg';
+
+const filters = document.createElementNS(svgNS, 'svg');
+filters.setAttribute('aria-hidden', 'true');
+filters.setAttribute('class', 'blob-cursor-filters');
+
+const defs = document.createElementNS(svgNS, 'defs');
+const filter = document.createElementNS(svgNS, 'filter');
+
+filter.setAttribute('id', 'blob-text-warp');
+filter.setAttribute('x', '-30%');
+filter.setAttribute('y', '-30%');
+filter.setAttribute('width', '160%');
+filter.setAttribute('height', '160%');
+
+const turbulence = document.createElementNS(svgNS, 'feTurbulence');
+turbulence.setAttribute('type', 'fractalNoise');
+turbulence.setAttribute('baseFrequency', '0.008 0.014');
+turbulence.setAttribute('numOctaves', '1');
+turbulence.setAttribute('seed', '8');
+turbulence.setAttribute('result', 'liquidNoise');
+
+const displacement = document.createElementNS(
+  svgNS,
+  'feDisplacementMap'
+);
+
+displacement.setAttribute('in', 'SourceGraphic');
+displacement.setAttribute('in2', 'liquidNoise');
+displacement.setAttribute('scale', '13');
+displacement.setAttribute('xChannelSelector', 'R');
+displacement.setAttribute('yChannelSelector', 'G');
+
+filter.append(turbulence, displacement);
+defs.appendChild(filter);
+filters.appendChild(defs);
+root.appendChild(filters);
+
+let magnifiedSource: Element | null = null;
+let magnifiedClone: HTMLElement | null = null;
+
+const hideMagnifier = () => {
+  magnifier.style.display = 'none';
+  mirror.replaceChildren();
+
+  magnifiedSource = null;
+  magnifiedClone = null;
+};
+
+
+    const hasDirectText = (element: Element) =>
+      Array.from(element.childNodes).some(
+        node =>
+          node.nodeType === Node.TEXT_NODE &&
+          !!node.textContent?.trim()
+      );
+
+    const findTextElement = (
+      element: Element | null
+    ): HTMLElement | null => {
+      let current = element;
+
+      while (
+        current &&
+        current !== document.body &&
+        current !== document.documentElement
+      ) {
+        const tag = current.tagName.toLowerCase();
+
+        if (
+          !['script', 'style', 'noscript', 'svg', 'path'].includes(tag) &&
+          current instanceof HTMLElement &&
+          hasDirectText(current)
+        ) {
+          return current;
+        }
+
+        current = current.parentElement;
+      }
+
+      return null;
+    };
+
+    const copyTextStyles = (source: Element, clone: Element) => {
+      const sourceStyle = window.getComputedStyle(source);
+      const cloneStyle = (clone as HTMLElement).style;
+
+      const properties = [
+        'font-family',
+        'font-size',
+        'font-weight',
+        'font-style',
+        'font-stretch',
+        'line-height',
+        'letter-spacing',
+        'word-spacing',
+        'text-align',
+        'text-transform',
+        'text-decoration',
+        'text-shadow',
+        'white-space',
+        'color',
+        'direction',
+        'opacity',
+        'writing-mode'
+      ];
+
+      properties.forEach(property => {
+        cloneStyle.setProperty(
+          property,
+          sourceStyle.getPropertyValue(property)
+        );
+      });
+
+      const sourceChildren = Array.from(source.children);
+      const cloneChildren = Array.from(clone.children);
+
+      sourceChildren.forEach((child, index) => {
+        const matchingClone = cloneChildren[index];
+
+        if (matchingClone) {
+          copyTextStyles(child, matchingClone);
+        }
+      });
+    };
+
+    const updateMagnifier = (clientX: number, clientY: number) => {
+      const rootRect = root.getBoundingClientRect();
+      const x = clientX - rootRect.left;
+      const y = clientY - rootRect.top;
+
+      const hit = document.elementFromPoint(clientX, clientY);
+      const source = findTextElement(hit);
+
+      if (!source || !source.getClientRects().length) {
+        hideMagnifier();
+        return;
+      }
+
+      const sourceStyle = window.getComputedStyle(source);
+
+      if (
+        sourceStyle.visibility === 'hidden' ||
+        sourceStyle.display === 'none' ||
+        Number(sourceStyle.opacity) === 0
+      ) {
+        hideMagnifier();
+        return;
+      }
+
+      const rect = source.getBoundingClientRect();
+
+      if (!rect.width || !rect.height) {
+        hideMagnifier();
+        return;
+      }
+
+      if (source !== magnifiedSource) {
+        mirror.replaceChildren();
+
+        const clone = source.cloneNode(true) as HTMLElement;
+
+        copyTextStyles(source, clone);
+
+        // Remove identifiers and interactive attributes from the visual clone.
+        clone.removeAttribute('id');
+        clone.removeAttribute('tabindex');
+        clone.removeAttribute('contenteditable');
+
+        clone.querySelectorAll('[id], [tabindex], [contenteditable]').forEach(node => {
+          node.removeAttribute('id');
+          node.removeAttribute('tabindex');
+          node.removeAttribute('contenteditable');
+        });
+
+        clone.querySelectorAll(
+          'script, iframe, video, audio, canvas'
+        ).forEach(node => node.remove());
+
+        clone.style.position = 'absolute';
+        clone.style.margin = '0';
+        clone.style.pointerEvents = 'none';
+        clone.style.boxSizing = 'border-box';
+        clone.style.background = 'transparent';
+        clone.style.border = '0';
+        clone.style.outline = '0';
+        clone.style.boxShadow = 'none';
+        clone.style.transform = 'none';
+        clone.style.filter = 'url(#blob-text-warp)';
+
+        mirror.appendChild(clone);
+
+        magnifiedSource = source;
+        magnifiedClone = clone;
+      }
+
+      if (!magnifiedClone) return;
+
+      magnifiedClone.style.left = `${rect.left - rootRect.left}px`;
+      magnifiedClone.style.top = `${rect.top - rootRect.top}px`;
+      magnifiedClone.style.width = `${rect.width}px`;
+      magnifiedClone.style.height = `${rect.height}px`;
+
+      magnifiedClone.style.transformOrigin =
+        `${clientX - rect.left}px ${clientY - rect.top}px`;
+
+
+      const radius = Math.max(
+        42,
+        (settingsRef.current?.size ?? 50) * 1.15
+      );
+
+      magnifier.style.display = 'block';
+
+      const liquidMask = `
+        radial-gradient(
+          circle ${radius}px at ${x}px ${y}px,
+          rgba(0,0,0,1) 0%,
+          rgba(0,0,0,0.92) 28%,
+          rgba(0,0,0,0.65) 52%,
+          rgba(0,0,0,0.2) 76%,
+          transparent 100%
+        )
+      `;
+
+      mirror.style.maskImage = liquidMask;
+      mirror.style.webkitMaskImage = liquidMask;
+      };
+
+        const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     const room = new RoomEnvironment();
     const environment = pmrem.fromScene(room, 0.03);
@@ -407,7 +655,6 @@ const BlobCursor = ({
     const coat = (shader: THREE.WebGLProgramParametersWithUniforms) =>
       sculpt(shader, field, SURFACE);
 
-    // Main blob material.
     const blobPhysical = new THREE.MeshPhysicalMaterial({
       transparent: true,
       opacity: BLOB_OPACITY,
@@ -436,7 +683,6 @@ const BlobCursor = ({
         'if (blobShape(vBlobSpot, 0.0).x > 0.0) discard;'
       );
 
-    // Droplet material.
     const sprayPhysical = new THREE.MeshPhysicalMaterial({
       transparent: true,
       opacity: BLOB_OPACITY,
@@ -586,7 +832,6 @@ const BlobCursor = ({
       for (const physical of [blobPhysical, sprayPhysical]) {
         physical.color.copy(tint);
 
-        // Keep the material translucent for every visual style.
         physical.transparent = true;
         physical.opacity = BLOB_OPACITY;
         physical.depthWrite = false;
@@ -700,6 +945,12 @@ const BlobCursor = ({
 
       pointer.hover = spot.inside && !!target?.closest(INTERACTIVE);
 
+      if (spot.inside) {
+        updateMagnifier(event.clientX, event.clientY);
+      } else {
+        hideMagnifier();
+      }
+
       start();
     };
 
@@ -801,9 +1052,17 @@ const BlobCursor = ({
       pointer.seen = true;
       pointer.down = true;
 
+      const target =
+        event.target instanceof Element ? event.target : null;
+
+      pointer.hover = !!target?.closest(INTERACTIVE);
+
       swell.velocity -= 2;
 
       if (!reducedMotion) burst();
+
+      // Show the magnifier on touch as well as mouse.
+      updateMagnifier(event.clientX, event.clientY);
 
       start();
     };
@@ -816,6 +1075,7 @@ const BlobCursor = ({
 
       if (event.pointerType === 'touch') {
         pointer.inside = false;
+        hideMagnifier();
       }
 
       start();
@@ -826,6 +1086,7 @@ const BlobCursor = ({
 
       pointer.inside = false;
       pointer.down = false;
+      hideMagnifier();
 
       start();
     };
@@ -833,9 +1094,12 @@ const BlobCursor = ({
     const onBlur = () => {
       pointer.inside = false;
       pointer.down = false;
+      hideMagnifier();
+
       start();
     };
-        const integrate = (
+
+    const integrate = (
       body: Body,
       tx: number,
       ty: number,
@@ -858,8 +1122,7 @@ const BlobCursor = ({
       body.x += body.vx * h;
       body.y += body.vy * h;
     };
-
-    const step = (dt: number) => {
+        const step = (dt: number) => {
       const s = settingsRef.current!;
       const radius = s.size / 2;
       const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
@@ -898,7 +1161,8 @@ const BlobCursor = ({
       const bendAngle = clock * 0.23 + seeds[1];
 
       const fold =
-        s.morph * 0.8 *
+        s.morph *
+        0.8 *
         (0.5 + 0.5 * Math.sin(clock * 0.53 + seeds[2]));
 
       const foldAngle = seeds[3] - clock * 0.17;
@@ -1530,11 +1794,12 @@ const BlobCursor = ({
       environment.dispose();
       renderer.dispose();
 
-      if (canvas.parentNode) {
-        canvas.parentNode.removeChild(canvas);
-      }
+      canvas.remove();
+      magnifier.remove();
+      filters.remove();
+      mirror.replaceChildren();
     };
-  }, []);
+   }, []);
 
   return (
     <div
