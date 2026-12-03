@@ -13,7 +13,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from 'react';
-import '../styles/PillNav.css';
+import '../styles/pillnav.css';
 
 export interface PillNavItem {
   label: string;

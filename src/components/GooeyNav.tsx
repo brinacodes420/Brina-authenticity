@@ -10,7 +10,7 @@ import {
   type ReactNode
 } from 'react';
 
-import '../styles/GooeyNav.css';
+import '../styles/gooeynav.css';
 import GlassSurface from './GlassSurface';
 
 const useIsomorphicLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -930,4 +930,5 @@ return (
   </GlassSurface>
 );
 }
+
 export default GooeyNav;
