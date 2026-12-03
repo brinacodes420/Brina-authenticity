@@ -2,9 +2,9 @@ export type Tone = 'emerald' | 'milk' | 'pistachio' | 'burgundy' | 'peach'
 
 export const NAV_LINKS = [
   { id: 'about', label: 'About' },
-  { id: 'products', label: 'Offerings' },
+  { id: 'products', label: 'My Craft' },
+  { id: 'work', label: 'Selected Work' },
   { id: 'approach', label: 'Approach' },
-  { id: 'work', label: 'Work' },
   { id: 'faqs', label: 'FAQ' },
 ] as const
 
@@ -13,7 +13,7 @@ export const NAV_SECTION_IDS: string[] = [...NAV_LINKS.map((l) => l.id), 'contac
 export const MARQUEE_WORDS = ['Built to solve','Designed to last']
 
 export const ABOUT_STATEMENT =
-  'We believe the best ideas are *tempered*, not rushed. Brina is a small studio making brands and interfaces that feel as *good* as they look, polished until you can see *right* through them.'
+  "I don't just write code. I turn *imagination* into experiences, ideas into *interfaces*, and possibilities into *digital* *realities*. I bring creativity, thoughtful design and *technology* together to build digital experiences that are purposeful, intuitive and meaningful."
 
 export const STATS = [
   { value: 10, suffix: '', label: 'Years of craft' },
@@ -32,48 +32,70 @@ export interface Offering {
   tone: Tone
 }
 
-export const OFFERINGS: Offering[] = [
+
+export const OFFERINGS = [
   {
-    id: 'identity',
-    title: 'Brand identity',
-    kicker: 'Names, marks and systems with a pulse',
+    id: 'brand',
+    title: 'Brand Identity',
+    kicker: 'Building identities with meaning and character.',
     summary:
-      'We distil what you are into a mark, a voice and a system people recognise from across the room, and can actually use on a Tuesday afternoon.',
-    items: ['Naming and verbal voice', 'Logo and mark design', 'Colour, type and layout systems', 'Living brand guidelines'],
+      'I bring together visual direction, colour, typography and thoughtful design to create identities that feel distinctive, consistent and recognisable.',
+    items: [
+      'Visual identity design',
+      'Logo and mark design',
+      'Colour and typography systems',
+      'Brand guidelines',
+    ],
     timeline: '4–6 weeks',
     tone: 'emerald',
   },
   {
-    id: 'interfaces',
-    title: 'Interface design',
-    kicker: 'Websites and products that feel inevitable',
+    id: 'interface',
+    title: 'Interface Design',
+    kicker: 'Digital experiences designed with intention.',
     summary:
-      'Calm, fast, accessible interfaces, designed in the browser and handed over as clean React and TypeScript your team will enjoy extending.',
-    items: ['Marketing websites', 'Product and app UI', 'Design systems and tokens', 'Interactive prototypes'],
+      'I design and build digital interfaces that balance visual appeal with clarity, usability and function.',
+    items: [
+      'Portfolio and business websites',
+      'Web application interfaces',
+      'Responsive UI design',
+      'Interactive prototypes',
+    ],
     timeline: '6–10 weeks',
     tone: 'milk',
   },
   {
     id: 'motion',
-    title: 'Motion and 3D',
-    kicker: 'Things that move like they mean it',
+    title: 'Motion & 3D',
+    kicker: 'Giving digital experiences another dimension.',
     summary:
-      'Glass, liquid and light, rendered with restraint. Interactive heroes, micro-interactions and launch films that reward attention without begging for it.',
-    items: ['Interactive hero experiences', '3D and glass renders', 'Micro-interaction libraries', 'Launch and product films'],
+      'I explore motion, depth and interaction to create digital experiences that feel immersive, expressive and memorable.',
+    items: [
+      'Interactive web experiences',
+      'Motion and micro-interactions',
+      '3D and visual effects',
+      'Creative animations',
+    ],
     timeline: '3–5 weeks',
     tone: 'pistachio',
   },
   {
-    id: 'ideas',
-    title: 'Considered ideas',
-    kicker: 'Strategy you can hold in one hand',
+    id: 'direction',
+    title: 'Creative Direction',
+    kicker: 'Turning possibilities into clear ideas.',
     summary:
-      'Short, sharp advisory for teams who need a point of view before pixels. It is also where our Friday letter comes from.',
-    items: ['Strategy sprints', 'Brand and UX audits', 'Team workshops', 'The Friday letter'],
+      'I bring structure to creative ideas, shaping the direction, experience and details before they become a finished digital product.',
+    items: [
+      'Creative concept development',
+      'UX and visual direction',
+      'Experience planning',
+      'Design refinement',
+    ],
     timeline: '1–2 weeks',
     tone: 'burgundy',
   },
-]
+] as const
+
 
 export interface Step {
   number: string

@@ -75,6 +75,8 @@ img {
   margin-inline: auto;
 }
 
+
+
 .section {
   position: relative;
   padding-block: clamp(72px, 11vw, 150px);

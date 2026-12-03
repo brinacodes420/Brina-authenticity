@@ -3,17 +3,8 @@ import { useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import SectionHead from './SectionHead'
 import Reveal from './Reveal'
-import GlassBead from './GlassBead'
 import HoloMosaic from './HoloMosaic'
 import { OFFERINGS } from '../data/content'
-
-const COMPANION = {
-  emerald: 'milk',
-  milk: 'emerald',
-  pistachio: 'emerald',
-  burgundy: 'pistachio',
-  peach: 'emerald',
-} as const
 
 export default function Offerings() {
   const [active, setActive] = useState(0)
@@ -71,24 +62,24 @@ export default function Offerings() {
       />
 
       <div className="wrap">
-        <SectionHead
-          eyebrow="Offerings"
-          id="offerings-title"
-          title={
-            <>
-              Four ways we <em>work with you</em>
-            </>
-          }
-        >
-          Pick a starting point. Most projects blend two or three, and every one ends with something you can ship.
-        </SectionHead>
+       <SectionHead
+        eyebrow="My Craft"
+        id="offerings-title"
+        title={
+          <>
+            Where ideas meet <em>intention.</em>
+          </>
+        }
+      >
+        A collection of disciplines I bring together to turn thoughtful ideas into meaningful digital experiences.
+      </SectionHead>
 
         <div className="offer" id="features">
           <Reveal className="offer__tabs-wrap">
             <div
               className="offer__tabs"
               role="tablist"
-              aria-label="Offerings"
+              aria-label="My Craft"
               onKeyDown={onKeyDown}
             >
               {OFFERINGS.map((offering, i) => (
@@ -166,21 +157,6 @@ export default function Offerings() {
               </div>
             </div>
 
-            <div className="offer__art" aria-hidden="true">
-              <GlassBead
-                tone={current.tone}
-                className="offer__bead offer__bead--main"
-              />
-              <GlassBead
-                tone={COMPANION[current.tone]}
-                className="offer__bead offer__bead--side"
-              />
-              <GlassBead
-                tone={current.tone}
-                className="offer__bead offer__bead--dot"
-              />
-              <span className="offer__ring" />
-            </div>
           </div>
         </div>
       </div>

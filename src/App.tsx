@@ -42,8 +42,8 @@ export default function App() {
         <Marquee />
         <About />
         <Offerings />
-        <Approach />
         <Work />
+        <Approach />
         <Faq />
         <TextReveal />
         <Finale theme={theme} />

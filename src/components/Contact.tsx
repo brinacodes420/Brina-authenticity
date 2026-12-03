@@ -4,6 +4,7 @@ import Character from './Character'
 import Reveal from './Reveal'
 import { BUDGETS, PROJECT_TYPES } from '../data/content'
 import { postJson } from '../lib/api'
+import PatternWaves from './PatternWaves'
 
 type Status = 'idle' | 'submitting' | 'success' | 'error'
 
@@ -63,6 +64,16 @@ export default function Contact() {
 
   return (
     <section id="contact" className="section contact" data-tone="milk" aria-labelledby="contact-title">
+    <PatternWaves
+      preset="silk"
+      color="#1FA575"
+      backgroundColor="rgba(0,0,0,0)"
+      opacity={0.22}
+      interactive={true}
+      cursorSize={0.12}
+      cursorStrength={0.025}
+      className="faq__waves"
+    />
       <div className="wrap contact__grid">
         <div className="contact__intro">
           <Reveal>
@@ -119,6 +130,7 @@ export default function Contact() {
                     id={`${uid}-name`}
                     type="text"
                     autoComplete="name"
+                    placeholder='Your Name'
                     value={values.name}
                     aria-invalid={Boolean(errors.name)}
                     aria-describedby={errors.name ? `${uid}-name-err` : undefined}

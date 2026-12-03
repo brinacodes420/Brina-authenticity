@@ -7,8 +7,6 @@ import GlassSurface from './GlassSurface'
 const COPY = {
   eyebrow: 'Beyond the ordinary',
   heading: ['Turning ideas into', 'digital experiences.'],
-  support:
-    "I don't just write code. I turn imagination into experiences, ideas into interfaces, and possibilities into digital realities. Blending creativity, thoughtful design and technology to build things that are as meaningful as they are beautiful.",
   tagline: 'Built to solve. Designed to last.',
 }
 
@@ -105,16 +103,12 @@ export default function Hero() {
               ))}
             </h1>
 
-            <p className="hero__support reveal-item reveal-3">
-              {COPY.support}
-            </p>
-
-            <p className="hero__tagline reveal-item reveal-4">
+            <p className="hero__tagline reveal-item reveal-3">
               {COPY.tagline}
             </p>
 
             {/* Animated CTA buttons */}
-            <div className="hero__cta reveal-item reveal-5">
+            <div className="hero__cta reveal-item reveal-4">
               <a
                 href="#work"
                 className="button button--primary"
