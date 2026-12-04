@@ -95,7 +95,7 @@ const MAX_DROPS = 96;
 const MAX_PARTS = 48;
 const DROP_LIFE = 30;
 
-const BLOB_OPACITY = 0.10;
+const BLOB_OPACITY = 0.35;
 
 const MATERIALS: Material[] = ['chrome', 'jelly', 'pearl', 'ink'];
 const BLENDS: Blend[] = [
@@ -286,7 +286,7 @@ const createBody = (): Body => ({
 
 const BlobCursor = ({
   material = 'chrome',
-  color = '#51f63b52',
+  color = '#51f63b',
   size = 50,
   morph = 0,
   morphSpeed = 0.4,
@@ -384,7 +384,11 @@ mirror.className = 'blob-cursor-mirror';
 magnifier.appendChild(mirror);
 root.appendChild(magnifier);
 
-// Create the SVG displacement filter in the actual DOM.
+// Create a unique SVG liquid-refraction filter.
+const filterId = `blob-text-warp-${Math.random()
+  .toString(36)
+  .slice(2)}`;
+
 const svgNS = 'http://www.w3.org/2000/svg';
 
 const filters = document.createElementNS(svgNS, 'svg');
@@ -394,15 +398,17 @@ filters.setAttribute('class', 'blob-cursor-filters');
 const defs = document.createElementNS(svgNS, 'defs');
 const filter = document.createElementNS(svgNS, 'filter');
 
-filter.setAttribute('id', 'blob-text-warp');
-filter.setAttribute('x', '-30%');
-filter.setAttribute('y', '-30%');
-filter.setAttribute('width', '160%');
-filter.setAttribute('height', '160%');
+filter.setAttribute('id', filterId);
+filter.setAttribute('x', '-20%');
+filter.setAttribute('y', '-20%');
+filter.setAttribute('width', '140%');
+filter.setAttribute('height', '140%');
+filter.setAttribute('color-interpolation-filters', 'sRGB');
 
 const turbulence = document.createElementNS(svgNS, 'feTurbulence');
-turbulence.setAttribute('type', 'fractalNoise');
-turbulence.setAttribute('baseFrequency', '0.008 0.014');
+
+turbulence.setAttribute('type', 'turbulence');
+turbulence.setAttribute('baseFrequency', '0.004 0.006');
 turbulence.setAttribute('numOctaves', '1');
 turbulence.setAttribute('seed', '8');
 turbulence.setAttribute('result', 'liquidNoise');
@@ -414,13 +420,16 @@ const displacement = document.createElementNS(
 
 displacement.setAttribute('in', 'SourceGraphic');
 displacement.setAttribute('in2', 'liquidNoise');
-displacement.setAttribute('scale', '13');
+displacement.setAttribute('scale', '5');
 displacement.setAttribute('xChannelSelector', 'R');
 displacement.setAttribute('yChannelSelector', 'G');
 
+filter.setAttribute('x', '-20%');
+filter.setAttribute('y', '-20%');
+filter.setAttribute('width', '140%');
+filter.setAttribute('height', '140%');
+
 filter.append(turbulence, displacement);
-defs.appendChild(filter);
-filters.appendChild(defs);
 root.appendChild(filters);
 
 let magnifiedSource: Element | null = null;
@@ -572,8 +581,10 @@ const hideMagnifier = () => {
         clone.style.border = '0';
         clone.style.outline = '0';
         clone.style.boxShadow = 'none';
-        clone.style.transform = 'none';
-        clone.style.filter = 'url(#blob-text-warp)';
+        clone.style.transform = 'scale(1.055)';
+        clone.style.willChange = 'transform, filter';
+        clone.style.transformOrigin = 'center';
+        clone.style.filter = `url(#${filterId})`;
 
         mirror.appendChild(clone);
 
@@ -589,8 +600,7 @@ const hideMagnifier = () => {
       magnifiedClone.style.height = `${rect.height}px`;
 
       magnifiedClone.style.transformOrigin =
-        `${clientX - rect.left}px ${clientY - rect.top}px`;
-
+     `${clientX - rect.left}px ${clientY - rect.top}px`;
 
       const radius = Math.max(
         42,
@@ -603,9 +613,9 @@ const hideMagnifier = () => {
         radial-gradient(
           circle ${radius}px at ${x}px ${y}px,
           rgba(0,0,0,1) 0%,
-          rgba(0,0,0,0.92) 28%,
-          rgba(0,0,0,0.65) 52%,
-          rgba(0,0,0,0.2) 76%,
+          rgba(0,0,0,1) 38%,
+          rgba(0,0,0,0.85) 58%,
+          rgba(0,0,0,0.35) 78%,
           transparent 100%
         )
       `;
