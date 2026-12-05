@@ -651,3 +651,60 @@
     will-change: auto;
   }
 }
+/* DESKTOP — vertical glass offering tabs */
+@media (min-width: 900px) {
+  .offer {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.75fr) minmax(0, 1.5fr);
+    align-items: stretch;
+    gap: 32px;
+  }
+
+  .offer__tabs-wrap {
+    width: 100%;
+  }
+
+  .offer__tabs {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+  }
+
+  .offer__tab-glass {
+    width: 100%;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .offer__tab {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 72px;
+    gap: 16px;
+    padding: 18px 24px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .offer__tab[aria-selected="true"] {
+    border-color: #38d99b;
+  }
+
+  .offer__tab:not([aria-selected="true"]):hover {
+    border-color: rgba(56, 217, 155, 0.35);
+  }
+
+  .offer__arrow {
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .offer__panel {
+    min-width: 0;
+  }
+}

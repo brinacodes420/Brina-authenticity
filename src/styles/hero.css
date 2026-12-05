@@ -66,17 +66,22 @@
   justify-items: center;
   width: 100%;
   text-align: center;
+  isolation: isolate;
 }
 
+/* Character is clipped to the glass footprint */
 .hero__stage {
   position: absolute;
   z-index: 0;
-  top: 50%;
-  left: 50%;
-  right: auto;
-  transform: translate(-50%, -50%);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+
   display: grid;
   place-items: center;
+
+  overflow: hidden;
+  border-radius: 28px;
   pointer-events: none;
 }
 
@@ -738,35 +743,93 @@
    ========================================================================== */
 
 @media (max-width: 899px) {
- .hero__stage {
-  position: absolute;
-  top: auto;
-  bottom: 20%;
-  left: 50%;
-  right: auto;
+  .hero {
+    overflow: hidden;
+    min-height: 100svh;
+    padding-top: calc(var(--nav-h) + 28px);
+    padding-bottom: 48px;
+  }
 
-  width: min(90vw, 420px);
-  height: min(58svh, 480px);
+  .hero__main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    gap: 0;
+  }
 
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  .hero__stage {
+    position: relative;
+    z-index: 3;
+    inset: auto;
+    transform: none;
 
-  transform: translateX(-50%);
-  opacity: 0.8;
-  pointer-events: none;
-}
+    display: grid;
+    place-items: center;
+
+    width: min(38vw, 155px);
+    height: auto;
+    aspect-ratio: 829 / 1246;
+
+    margin: 0 auto -5px;
+    overflow: visible;
+    opacity: 1;
+    pointer-events: none;
+  }
 
   .hero__stage .stage {
-    position: relative !important;
-    top: auto !important;
-    left: auto !important;
-    right: auto !important;
-    bottom: auto !important;
-    transform: none !important;
-    margin: 0 auto;
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    margin: 0;
+  }
+
+  .hero__glass {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin: 0;
   }
 }
+
+/* TABLET — CHARACTER BEHIND GLASS */
+@media (min-width: 600px) and (max-width: 899px) {
+  .hero__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    justify-items: center;
+  }
+
+  .hero__stage {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: none;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 30px;
+    opacity: 0.8;
+  }
+
+  .hero__stage .stage {
+    height: min(47svh, 360px);
+    width: auto;
+    max-height: 100%;
+  }
+
+  .hero__glass {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    margin: 0;
+  }
+}
+
 @media (max-width: 560px) {
   .hero__cta {
     gap: 10px;
@@ -1090,5 +1153,3 @@
     transition: none !important;
   }
 }
-
-

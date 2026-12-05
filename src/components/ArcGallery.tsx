@@ -380,6 +380,17 @@ export function ArcGallery({ items, curve = 1, split = 1, parallax = 1, ratio = 
         if (Math.abs(ptr.tx - ptr.x) + Math.abs(ptr.ty - ptr.y) > 0.3 || Math.abs(onGoal - ptr.on) > 1e-3) cursorMoving = true;
         ptr.on += (onGoal - ptr.on) * (1 - Math.exp(-dt * 9));
         dot.style.transform = `translate3d(${(W / 2 + ptr.x).toFixed(1)}px, ${(H / 2 + ptr.y).toFixed(1)}px, 0) translate(-50%, -50%) scale(${ptr.on.toFixed(3)})`;
+        const bounds = pane.getBoundingClientRect();
+
+        window.dispatchEvent(
+          new CustomEvent('blobcursor:target', {
+            detail: {
+              x: bounds.left + W / 2 + ptr.x,
+              y: bounds.top + H / 2 + ptr.y,
+              active: ptr.inside && ptr.on > 0.02,
+            },
+          })
+        );
       }
       el.style.cursor = hovered >= 0 && items[hovered].href ? "pointer" : "";
 
@@ -499,15 +510,22 @@ export function ArcGallery({ items, curve = 1, split = 1, parallax = 1, ratio = 
       if (href) window.location.assign(href);
     };
     // The wheel or trackpad over the section moves the strip, either way, without end.
-    const onWheel = (e: WheelEvent) => {
-      if (reduced) return;
-      e.preventDefault();
-      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1;
-      const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit;
-      drag.vel = 0;
-      drag.off += (d / Math.max(1, size.w + gap)) * 0.9;
-      wake();
-    };
+const onWheel = (e: WheelEvent) => {
+  if (reduced) return;
+
+  // Only use horizontal trackpad movement to control the gallery.
+    // Let normal vertical scrolling move the page.
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) return;
+
+    e.preventDefault();
+
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1;
+    const d = e.deltaX * unit;
+
+    drag.vel = 0;
+    drag.off += (d / Math.max(1, size.w + gap)) * 0.9;
+    wake();
+  };
     pane.addEventListener("wheel", onWheel, { passive: false });
     pane.addEventListener("pointermove", onMove);
     pane.addEventListener("pointerleave", onLeave);

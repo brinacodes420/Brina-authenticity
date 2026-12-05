@@ -40,17 +40,24 @@ export default function BrinaFooter({
         <LiquidGlassContainer>
           <div className="bf-top">
             <div className="bf-brand">
-              <a href="/" className="bf-logo" aria-label="Brina home"><span className="bf-gem" aria-hidden="true">B</span>Brina</a>
-              <h2 className="bf-headline">One considered idea, every Friday.</h2>
-              <BrinaNewsletter onSubscribe={onSubscribe} />
-              <p className="bf-fine">Two minutes to read. Unsubscribe anytime.</p>
+              <a href="/" className="bf-logo" aria-label="Brina home"><span className="bf-gem" aria-hidden="true">B</span>
+                   Brina Authenticity</a>
+            <h2 className="bf-headline">Beyond the ordinary.</h2>
+            <p className="bf-description">
+              Thoughtful ideas, intentional design and digital experiences
+              built to make a difference.
+            </p>
+            <BrinaNewsletter onSubscribe={onSubscribe} />
+            <p className="bf-fine">
+              Stay connected with Brina.
+            </p>
             </div>
             <LiquidNavigation columns={columns} />
           </div>
 
           <div className="bf-bar">
             <div className="bf-left">
-              <span>© {new Date().getFullYear()} Brina</span>
+              <span>© {new Date().getFullYear()} Brina Authenticity</span>
               <span className="bf-status"><i aria-hidden="true" />{statusLabel}</span>
             </div>
             <div className="bf-right">

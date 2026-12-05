@@ -38,7 +38,7 @@
   align-items: center;
   justify-content: center;
   background: #000;
-  animation: brina-logo-intro 3.2s ease-in-out forwards;
+  animation: brina-logo-intro 5s ease forwards;
 }
 
 .loader-logo {
@@ -46,12 +46,12 @@
   height: auto;
   object-fit: contain;
   opacity: 0;
-  transform: scale(0.94);
-  animation: brina-logo-reveal 3.2s ease-in-out forwards;
+  transform: scale(0.96);
+  animation: brina-logo-reveal 5s ease forwards;
 }
 
 @keyframes brina-logo-intro {
-  0%, 82% {
+  0%, 90% {
     opacity: 1;
   }
   100% {
@@ -60,20 +60,20 @@
 }
 
 @keyframes brina-logo-reveal {
-  0% {
+  0%, 15% {
     opacity: 0;
-    transform: scale(0.94);
+    transform: scale(0.96);
   }
-  20% {
+  30% {
     opacity: 1;
     transform: scale(1);
   }
-  70% {
+  90% {
     opacity: 1;
-    transform: scale(1.035);
+    transform: scale(1);
   }
   100% {
     opacity: 0;
-    transform: scale(1.06);
+    transform: scale(1.035);
   }
 }

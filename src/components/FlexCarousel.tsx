@@ -137,14 +137,34 @@ const DEFAULT_ITEMS: FlexCarouselItem[] = [
     title: 'Iridescence'
   },
   {
-    src: photo('photo-1693645325828-62cd35c8da8f'),
-    alt: 'A person in dark clothes standing in front of a white backdrop',
-    title: 'White Room'
+     src: '/images/b.png',
+    alt: 'Brina B letter artwork',
+    title: 'B'
   },
-  { src: photo('photo-1739056238917-d89cd05c48d5'), alt: 'A twisted chrome form on black', title: 'Liquid Metal' },
-  { src: photo('photo-1747191092806-c7da11881986'), alt: 'A clay bust shown in profile', title: 'Clay Study' },
-  { src: photo('photo-1605034313761-73ea4a0cfbf3'), alt: 'Black and white low top sneakers', title: 'Low Tops' },
-  { src: photo('photo-1495462911434-be47104d70fa'), alt: 'A woman in a wide black hat', title: 'Brim' },
+  {
+    src: '/images/r.png',
+    alt: 'Brina R letter artwork',
+    title: 'R'
+  },
+
+  {
+    src: '/images/i.png',
+    alt: 'Brina I letter artwork',
+    title: 'I'
+  },
+
+   {
+    src: '/images/nnn.jpg',
+    alt: 'Brina N letter artwork',
+    title: 'N'
+   },
+
+  {
+    src: '/images/a.png',
+    alt: 'Brina A letter artwork',
+    title: 'A'
+  },
+
   {
     src: photo('photo-1786835568925-20cd20007ed0'),
     alt: 'Three swirling shapes in white, gold and silver on grey',
@@ -156,11 +176,11 @@ const DEFAULT_ITEMS: FlexCarouselItem[] = [
     alt: 'A black textured sculpture with an opening at its center',
     title: 'Obsidian'
   },
-  {
-    src: photo('photo-1770062422885-2dfcbe8fb65b'),
-    alt: 'A woman in a white shirt crouching on a dark set',
-    title: 'Poise'
-  },
+   {
+    src: '/images/cherry_moon_HD_4x.png',
+    alt: 'Surreal cherry and moon artwork',
+    title: 'Surrealism'
+   },
   { src: photo('photo-1726910133626-9b573eca70ff'), alt: 'Black curved shapes stacked like a fan', title: 'Fins' },
   { src: photo('photo-1604854574958-59047362c165'), alt: 'A white plaster bust on a black table', title: 'Plaster' }
 ];

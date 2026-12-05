@@ -34,6 +34,14 @@ export interface BlobCursorProps {
   shadow?: boolean;
   blend?: Blend;
   hideCursor?: boolean;
+  /** Magnify the real text under the blob (new). */
+  magnify?: boolean;
+  /** Lens strength at the centre, 1 = none, 1.8 = default, max 4. */
+  magnification?: number;
+  /** Lens radius as a fraction of the blob head radius. */
+  magnifyRadius?: number;
+  /** Fallback lens only (non-Chromium browsers): element or selector whose text can be magnified. */
+  magnifyTarget?: string | HTMLElement | null;
   className?: string;
   style?: CSSProperties;
 }
@@ -61,6 +69,10 @@ interface Settings {
   shadow: boolean;
   blend: Blend;
   hideCursor: boolean;
+  magnify: boolean;
+  magnification: number;
+  magnifyRadius: number;
+  magnifyTarget: string | HTMLElement | null;
 }
 
 interface Body {
@@ -94,25 +106,12 @@ const MAX_TRAIL = 16;
 const MAX_DROPS = 96;
 const MAX_PARTS = 48;
 const DROP_LIFE = 30;
-
-const BLOB_OPACITY = 0.35;
-
 const MATERIALS: Material[] = ['chrome', 'jelly', 'pearl', 'ink'];
-const BLENDS: Blend[] = [
-  'normal',
-  'difference',
-  'exclusion',
-  'multiply',
-  'screen',
-  'overlay'
-];
-
-const INTERACTIVE =
-  'a, button, input, select, textarea, label, summary, [role="button"], [data-blob-grow]';
+const BLENDS: Blend[] = ['normal', 'difference', 'exclusion', 'multiply', 'screen', 'overlay'];
+const INTERACTIVE = 'a, button, input, select, textarea, label, summary, [role="button"], [data-blob-grow]';
 
 const FIELD = `
 #define BLOB_MAX ${MAX_PARTS}
-
 uniform vec4 blobSeg[BLOB_MAX];
 uniform vec4 blobInfo[BLOB_MAX];
 uniform int blobCount;
@@ -123,7 +122,6 @@ uniform float blobLift;
 uniform float blobTop;
 uniform float blobRef;
 uniform vec2 blobDepth;
-
 varying vec2 vBlobSpot;
 
 vec4 blobPart(vec2 p, int i, float z) {
@@ -131,13 +129,11 @@ vec4 blobPart(vec2 p, int i, float z) {
   vec2 r = blobInfo[i].xy;
   vec2 axis = seg.zw - seg.xy;
   float len = length(axis);
-
   if (len <= abs(r.x - r.y) + 0.001) {
     vec2 d = p - (r.x >= r.y ? seg.xy : seg.zw);
     float dist = max(sqrt(dot(d, d) + z * z), 0.0001);
     return vec4(dist - max(r.x, r.y), vec3(d, z) / dist);
   }
-
   vec2 dir = axis / len;
   vec2 rel = p - seg.xy;
   float u = dot(rel, dir);
@@ -146,9 +142,7 @@ vec4 blobPart(vec2 p, int i, float z) {
   float b = (r.x - r.y) / len;
   float a = sqrt(1.0 - b * b);
   float along = a * u - b * w;
-
   vec3 f = vec3(a * w + b * u - r.x, a, b);
-
   if (along < 0.0) {
     float d = max(sqrt(w * w + u * u), 0.0001);
     f = vec3(d - r.x, w / d, u / d);
@@ -156,86 +150,55 @@ vec4 blobPart(vec2 p, int i, float z) {
     float d = max(sqrt(w * w + (u - len) * (u - len)), 0.0001);
     f = vec3(d - r.y, w / d, (u - len) / d);
   }
-
-  return vec4(
-    f.x,
-    vec3(dir * f.z, 0.0) + vec3(side, z) / max(w, 0.0001) * f.y
-  );
+  return vec4(f.x, vec3(dir * f.z, 0.0) + vec3(side, z) / max(w, 0.0001) * f.y);
 }
 
 vec4 blobSmooth(vec4 a, vec4 b, float k) {
   float h = k > 0.0 ? max(k - abs(a.x - b.x), 0.0) / k : 0.0;
   float weight = b.x < a.x ? 1.0 - 0.5 * h * h : 0.5 * h * h;
-
-  return vec4(
-    min(a.x, b.x) - h * h * h * k / 6.0,
-    mix(a.yzw, b.yzw, weight)
-  );
+  return vec4(min(a.x, b.x) - h * h * h * k / 6.0, mix(a.yzw, b.yzw, weight));
 }
 
 vec4 blobShape(vec2 p, float z) {
   vec4 body = blobPart(p, 0, z);
-
   for (int i = 1; i < BLOB_MAX; i++) {
     if (i >= blobHeadEnd) break;
     body = blobSmooth(body, blobPart(p, i, z), blobInfo[i].z);
   }
-
   if (blobTubeEnd > blobHeadEnd) {
     vec4 tube = blobPart(p, blobHeadEnd, z);
-
     for (int i = blobHeadEnd + 1; i < BLOB_MAX; i++) {
       if (i >= blobTubeEnd) break;
       tube = blobSmooth(tube, blobPart(p, i, z), blobInfo[i].z);
     }
-
     body = blobSmooth(body, tube, blobJoin);
   }
-
   for (int i = blobTubeEnd; i < BLOB_MAX; i++) {
     if (i >= blobCount) break;
     body = blobSmooth(body, blobPart(p, i, z), blobInfo[i].z);
   }
-
   return body;
 }
 `;
 
 const SURFACE = `
   vec4 blobBase = blobShape(vBlobSpot, 0.0);
-  float blobAlpha = clamp(
-    0.5 - blobBase.x / max(fwidth(blobBase.x), 0.0001),
-    0.0,
-    1.0
-  );
-
+  float blobAlpha = clamp(0.5 - blobBase.x / max(fwidth(blobBase.x), 0.0001), 0.0, 1.0);
   if (blobAlpha <= 0.0) discard;
-
   float blobLow = 0.0;
   float blobHigh = blobTop;
-
-  float blobZ = min(
-    sqrt(max(-blobBase.x, 0.0) * max(2.0 * blobRef + blobBase.x, 0.0)),
-    blobTop
-  );
-
+  float blobZ = min(sqrt(max(-blobBase.x, 0.0) * max(2.0 * blobRef + blobBase.x, 0.0)), blobTop);
   for (int k = 0; k < 8; k++) {
     vec4 blobTry = blobShape(vBlobSpot, blobZ);
-
     if (blobTry.x > 0.0) blobHigh = blobZ;
     else blobLow = blobZ;
-
     float blobNext = blobZ - blobTry.x / max(blobTry.w, 0.0001);
-
-    blobZ = blobNext > blobLow && blobNext < blobHigh
-      ? blobNext
-      : 0.5 * (blobLow + blobHigh);
+    blobZ = blobNext > blobLow && blobNext < blobHigh ? blobNext : 0.5 * (blobLow + blobHigh);
   }
-
   vec4 blobAt = blobShape(vBlobSpot, blobZ);
   vec3 blobNormal = normalize(vec3(blobAt.yz, blobAt.w / blobLift));
-
   gl_FragDepth = blobDepth.x - blobDepth.y * blobZ * blobLift;
+  float blobGlass = clamp(0.012 + 1.4 * pow(1.0 - clamp(blobNormal.z, 0.0, 1.0), 3.0), 0.0, 1.0);
 `;
 
 const SURFACE_NORMAL = `
@@ -250,51 +213,391 @@ const sculpt = (
   body: string
 ) => {
   Object.assign(shader.uniforms, uniforms);
-
   shader.vertexShader = shader.vertexShader
-    .replace(
-      'void main() {',
-      'varying vec2 vBlobSpot;\nvoid main() {'
-    )
+    .replace('void main() {', 'varying vec2 vBlobSpot;\nvoid main() {')
     .replace(
       '#include <project_vertex>',
       '#include <project_vertex>\n\tvBlobSpot = (modelMatrix * vec4(transformed, 1.0)).xy;'
     );
-
   shader.fragmentShader = shader.fragmentShader
     .replace('void main() {', `${FIELD}\nvoid main() {\n${body}`)
     .replace(
       'vec4 diffuseColor = vec4( diffuse, opacity );',
-      'vec4 diffuseColor = vec4( diffuse, opacity * blobAlpha );'
+      'vec4 diffuseColor = vec4( diffuse, opacity * blobAlpha * blobGlass );'
     )
     .replace('#include <normal_fragment_begin>', SURFACE_NORMAL);
 };
 
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(max, Math.max(min, value));
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-const mix = (a: number, b: number, t: number) =>
-  a + (b - a) * t;
+const createBody = (): Body => ({ x: 0, y: 0, vx: 0, vy: 0, size: 0 });
 
-const createBody = (): Body => ({
-  x: 0,
-  y: 0,
-  vx: 0,
-  vy: 0,
-  size: 0
-});
+/* ------------------------------------------------------------------------------------------------
+ * Text lens (new). Everything below is independent of the blob renderer: it only READS the blob's
+ * position and radius, and bends the page's real text with per-glyph CSS transforms. No text is
+ * cloned; each glyph is the original character, moved and scaled by the local Jacobian of a
+ * radial lens map r' = R * g(r / R), where g is C1-continuous with g'(0) = m and g(1) = g'(1) = 1,
+ * so text is magnified at the centre, compresses slightly towards the rim and is untouched outside.
+ * ---------------------------------------------------------------------------------------------- */
+
+interface LensChar {
+  el: HTMLElement;
+  x: number;
+  y: number;
+  on: boolean;
+}
+
+interface LensEntry {
+  node: Text;
+  rects: { l: number; t: number; r: number; b: number }[];
+  run: HTMLElement | null;
+  chars: LensChar[];
+}
+
+type SegmenterCtor = new (
+  locale?: string,
+  options?: { granularity: 'grapheme' }
+) => { segment: (input: string) => Iterable<{ segment: string }> };
+
+const LENS_SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'TEXTAREA', 'TITLE', 'OPTION', 'SELECT', 'CANVAS']);
+const LENS_TOKEN = /[^\s\-\u2013\u2014]+[-\u2013\u2014]*|[-\u2013\u2014]+/g;
+const LENS_BLANK = /^\s+$/;
+
+const splitGlyphs = (text: string): string[] => {
+  const Segmenter = (Intl as unknown as { Segmenter?: SegmenterCtor }).Segmenter;
+  if (!Segmenter) return Array.from(text);
+  return Array.from(new Segmenter(undefined, { granularity: 'grapheme' }).segment(text), part => part.segment);
+};
+
+const createTextLens = (wake: () => void) => {
+  let entries: LensEntry[] = [];
+  const live = new Set<LensEntry>();
+  let host: Element | null = null;
+  let stale = true;
+
+  const observer = new MutationObserver(() => {
+    stale = true;
+    wake();
+  });
+
+  const unsplit = (entry: LensEntry) => {
+    const run = entry.run;
+    if (!run) return;
+    if (run.parentNode) run.parentNode.replaceChild(entry.node, run);
+    entry.run = null;
+    entry.chars = [];
+  };
+
+  const release = () => {
+    if (!live.size) return;
+    live.forEach(unsplit);
+    live.clear();
+    observer.takeRecords();
+  };
+
+  const scan = (target: Element) => {
+    observer.disconnect();
+    release();
+    entries = [];
+    const sx = window.scrollX;
+    const sy = window.scrollY;
+    const walker = document.createTreeWalker(target, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = node as Text;
+      const parent = text.parentElement;
+      if (!parent || !text.data.trim()) continue;
+      if (LENS_SKIP.has(parent.tagName) || parent instanceof SVGElement || parent.isContentEditable) continue;
+      if (parent.closest('.blob-cursor, [data-blob-lens-ignore]')) continue;
+      range.selectNodeContents(text);
+      const rects = Array.from(range.getClientRects())
+        .filter(rect => rect.width > 0 && rect.height > 0)
+        .map(rect => ({ l: rect.left + sx, t: rect.top + sy, r: rect.right + sx, b: rect.bottom + sy }));
+      if (rects.length) entries.push({ node: text, rects, run: null, chars: [] });
+    }
+    observer.observe(target, { childList: true, characterData: true, subtree: true });
+  };
+
+  const near = (entry: LensEntry, x: number, y: number, pad: number) =>
+    entry.rects.some(rect => {
+      const dx = Math.max(rect.l - x, 0, x - rect.r);
+      const dy = Math.max(rect.t - y, 0, y - rect.b);
+      return dx * dx + dy * dy <= pad * pad;
+    });
+
+  const split = (entry: LensEntry) => {
+    const run = document.createElement('span');
+    run.className = 'blob-lens-run';
+    const glyphs: HTMLElement[] = [];
+    for (const part of entry.node.data.split(/(\s+)/)) {
+      if (!part) continue;
+      if (LENS_BLANK.test(part)) {
+        run.appendChild(document.createTextNode(part));
+        continue;
+      }
+      for (const token of part.match(LENS_TOKEN) ?? [part]) {
+        const word = document.createElement('span');
+        word.className = 'blob-lens-word';
+        for (const glyph of splitGlyphs(token)) {
+          const el = document.createElement('span');
+          el.className = 'blob-lens-char';
+          el.textContent = glyph;
+          word.appendChild(el);
+          glyphs.push(el);
+        }
+        run.appendChild(word);
+      }
+    }
+    entry.node.parentNode!.replaceChild(run, entry.node);
+    entry.run = run;
+    entry.chars = glyphs.map(el => ({ el, x: 0, y: 0, on: false }));
+  };
+
+  const measure = (entry: LensEntry) => {
+    const sx = window.scrollX;
+    const sy = window.scrollY;
+    for (const glyph of entry.chars) {
+      const box = glyph.el.getBoundingClientRect();
+      glyph.x = box.left + box.width / 2 + sx;
+      glyph.y = box.top + box.height / 2 + sy;
+    }
+  };
+
+  const update = (
+    cx: number,
+    cy: number,
+    radius: number,
+    strength: number,
+    magnification: number,
+    target: Element | null
+  ) => {
+    if (!target || radius < 1 || strength <= 0.001 || magnification <= 1.001) {
+      release();
+      stale = true;
+      return;
+    }
+    if (target !== host) {
+      host = target;
+      stale = true;
+    }
+    if (stale) {
+      stale = false;
+      scan(target);
+    }
+
+    const sx = window.scrollX;
+    const sy = window.scrollY;
+    const ax = cx + sx;
+    const ay = cy + sy;
+    const fresh: LensEntry[] = [];
+    for (const entry of entries) {
+      const close = near(entry, ax, ay, radius + (entry.run ? 80 : 24));
+      if (close && !entry.run) {
+        if (!entry.node.isConnected) {
+          stale = true;
+          continue;
+        }
+        split(entry);
+        live.add(entry);
+        fresh.push(entry);
+      } else if (!close && entry.run) {
+        unsplit(entry);
+        live.delete(entry);
+      }
+    }
+    for (const entry of fresh) measure(entry);
+    observer.takeRecords();
+
+    const m = 1 + (magnification - 1) * Math.min(1, strength);
+    const k = m - 1;
+    for (const entry of live) {
+      for (const glyph of entry.chars) {
+        const dx = glyph.x - ax;
+        const dy = glyph.y - ay;
+        const r = Math.hypot(dx, dy);
+        const t = r / radius;
+        if (t >= 1) {
+          if (glyph.on) {
+            glyph.el.style.transform = '';
+            glyph.on = false;
+          }
+          continue;
+        }
+        const tangent = m - 2 * k * t + k * t * t;
+        const radial = m - 4 * k * t + 3 * k * t * t;
+        const shift = r * (tangent - 1);
+        const ux = r > 0.001 ? dx / r : 1;
+        const uy = r > 0.001 ? dy / r : 0;
+        const gap = radial - tangent;
+        const a = tangent + gap * ux * ux;
+        const b = gap * ux * uy;
+        const d = tangent + gap * uy * uy;
+        glyph.el.style.transform =
+          `translate(${(ux * shift).toFixed(2)}px,${(uy * shift).toFixed(2)}px) ` +
+          `matrix(${a.toFixed(4)},${b.toFixed(4)},${b.toFixed(4)},${d.toFixed(4)},0,0)`;
+        glyph.on = true;
+      }
+    }
+  };
+
+  const onScroll = (event: Event) => {
+    if (event.target !== document) stale = true;
+    wake();
+  };
+  const onResize = () => {
+    stale = true;
+    wake();
+  };
+  window.addEventListener('scroll', onScroll, { capture: true, passive: true });
+  window.addEventListener('resize', onResize);
+  void document.fonts?.ready?.then(onResize);
+
+  const destroy = () => {
+    window.removeEventListener('scroll', onScroll, true);
+    window.removeEventListener('resize', onResize);
+    observer.disconnect();
+    release();
+    entries = [];
+  };
+
+  return { update, destroy };
+};
+
+/* ------------------------------------------------------------------------------------------------
+ * Glass lens (Chromium). A transparent element under the blob canvas applies an SVG displacement
+ * filter as a backdrop-filter, so the page's real pixels are optically warped: magnified in the
+ * middle and squeezed towards the rim. The displacement map is generated once; per frame only the
+ * element's position, size and the filter's `scale` change. Other browsers use the text lens above.
+ * ---------------------------------------------------------------------------------------------- */
+
+const LENS_PEAK = 0.3;
+const LENS_RIM = 1.6;
+
+const supportsBackdropSvg = () => {
+  const brands = (navigator as unknown as { userAgentData?: { brands: { brand: string }[] } }).userAgentData?.brands;
+  return brands ? brands.some(item => /chromium/i.test(item.brand)) : /\bChrome\//.test(navigator.userAgent);
+};
+
+const buildLensMap = (magnification: number) => {
+  const N = 256;
+  const map = document.createElement('canvas');
+  map.width = N;
+  map.height = N;
+  const ctx = map.getContext('2d');
+  if (!ctx) return '';
+  const image = ctx.createImageData(N, N);
+  const inv = 1 / magnification;
+  const b = LENS_RIM + inv - 2;
+  const a = 3 - 2 * inv - LENS_RIM;
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const dx = ((x + 0.5) / N) * 2 - 1;
+      const dy = ((y + 0.5) / N) * 2 - 1;
+      const r = Math.hypot(dx, dy);
+      let ex = 0;
+      let ey = 0;
+      if (r > 0 && r < 1) {
+        const e = inv * r + a * r * r + b * r * r * r - r;
+        ex = (e * dx) / r;
+        ey = (e * dy) / r;
+      }
+      const i = (y * N + x) * 4;
+      image.data[i] = clamp(Math.round(127.5 + (ex / LENS_PEAK) * 255), 0, 255);
+      image.data[i + 1] = clamp(Math.round(127.5 + (ey / LENS_PEAK) * 255), 0, 255);
+      image.data[i + 2] = 128;
+      image.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(image, 0, 0);
+  return map.toDataURL('image/png');
+};
+
+const createGlassLens = (root: HTMLElement, canvas: HTMLCanvasElement) => {
+  const id = `blob-lens-${Math.random().toString(36).slice(2, 9)}`;
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('width', '0');
+  svg.setAttribute('height', '0');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.style.position = 'absolute';
+  const filter = document.createElementNS(NS, 'filter');
+  filter.setAttribute('id', id);
+  filter.setAttribute('x', '0%');
+  filter.setAttribute('y', '0%');
+  filter.setAttribute('width', '100%');
+  filter.setAttribute('height', '100%');
+  filter.setAttribute('color-interpolation-filters', 'sRGB');
+  const image = document.createElementNS(NS, 'feImage');
+  image.setAttribute('x', '0');
+  image.setAttribute('y', '0');
+  image.setAttribute('preserveAspectRatio', 'none');
+  image.setAttribute('result', 'map');
+  const displace = document.createElementNS(NS, 'feDisplacementMap');
+  displace.setAttribute('in', 'SourceGraphic');
+  displace.setAttribute('in2', 'map');
+  displace.setAttribute('xChannelSelector', 'R');
+  displace.setAttribute('yChannelSelector', 'G');
+  filter.append(image, displace);
+  svg.appendChild(filter);
+
+  const el = document.createElement('div');
+  el.className = 'blob-lens-glass';
+  el.setAttribute('aria-hidden', 'true');
+  el.style.display = 'none';
+  el.style.setProperty('backdrop-filter', `url(#${id})`);
+  el.style.setProperty('-webkit-backdrop-filter', `url(#${id})`);
+  root.insertBefore(svg, canvas);
+  root.insertBefore(el, canvas);
+
+  let shown = false;
+  let built = 0;
+
+  const update = (x: number, y: number, radius: number, magnification: number) => {
+    if (radius < 1) {
+      if (shown) {
+        el.style.display = 'none';
+        shown = false;
+      }
+      return;
+    }
+    if (magnification !== built) {
+      built = magnification;
+      image.setAttribute('href', buildLensMap(magnification));
+    }
+    const d = radius * 2;
+    if (!shown) {
+      el.style.display = 'block';
+      shown = true;
+    }
+    el.style.width = `${d}px`;
+    el.style.height = `${d}px`;
+    el.style.transform = `translate(${x - radius}px,${y - radius}px)`;
+    image.setAttribute('width', String(d));
+    image.setAttribute('height', String(d));
+    displace.setAttribute('scale', (LENS_PEAK * radius).toFixed(2));
+  };
+
+  const destroy = () => {
+    el.remove();
+    svg.remove();
+  };
+
+  return { update, destroy };
+};
+
 
 const BlobCursor = ({
   material = 'chrome',
-  color = '#51f63b',
-  size = 50,
+  color = '#3B82F6',
+  size = 140,
   morph = 0,
   morphSpeed = 0.4,
   depth = 1,
   trail = 16,
   lag = 0.55,
   goo = 1,
-  stretch = 0.8,
+  stretch = 0.6,
   wobble = 1,
   drip = 0,
   splash = true,
@@ -307,6 +610,10 @@ const BlobCursor = ({
   shadow = false,
   blend = 'normal',
   hideCursor = true,
+  magnify = true,
+  magnification = 1.8,
+  magnifyRadius = 0.85,
+  magnifyTarget = null,
   className = '',
   style
 }: BlobCursorProps) => {
@@ -336,7 +643,11 @@ const BlobCursor = ({
     shine: clamp(shine, 0, 1),
     shadow,
     blend: BLENDS.includes(blend) ? blend : 'normal',
-    hideCursor
+    hideCursor,
+    magnify,
+    magnification: clamp(magnification, 1, 4),
+    magnifyRadius: clamp(magnifyRadius, 0.3, 1.5),
+    magnifyTarget
   };
 
   useEffect(() => {
@@ -348,17 +659,11 @@ const BlobCursor = ({
     if (!root) return undefined;
 
     let renderer: THREE.WebGLRenderer;
-
     try {
-      renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: true,
-        premultipliedAlpha: true
-      });
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, premultipliedAlpha: true });
     } catch {
       return undefined;
     }
-
     renderer.setClearColor(0x000000, 0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -366,269 +671,15 @@ const BlobCursor = ({
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.VSMShadowMap;
     renderer.shadowMap.autoUpdate = true;
-
     const canvas = renderer.domElement;
     canvas.className = 'blob-cursor-canvas';
     canvas.setAttribute('aria-hidden', 'true');
     root.appendChild(canvas);
 
-
-// Liquid text refraction layer.
-const magnifier = document.createElement('div');
-magnifier.className = 'blob-cursor-lens';
-magnifier.style.display = 'none';
-
-const mirror = document.createElement('div');
-mirror.className = 'blob-cursor-mirror';
-
-magnifier.appendChild(mirror);
-root.appendChild(magnifier);
-
-// Create a unique SVG liquid-refraction filter.
-const filterId = `blob-text-warp-${Math.random()
-  .toString(36)
-  .slice(2)}`;
-
-const svgNS = 'http://www.w3.org/2000/svg';
-
-const filters = document.createElementNS(svgNS, 'svg');
-filters.setAttribute('aria-hidden', 'true');
-filters.setAttribute('class', 'blob-cursor-filters');
-
-const defs = document.createElementNS(svgNS, 'defs');
-const filter = document.createElementNS(svgNS, 'filter');
-
-filter.setAttribute('id', filterId);
-filter.setAttribute('x', '-20%');
-filter.setAttribute('y', '-20%');
-filter.setAttribute('width', '140%');
-filter.setAttribute('height', '140%');
-filter.setAttribute('color-interpolation-filters', 'sRGB');
-
-const turbulence = document.createElementNS(svgNS, 'feTurbulence');
-
-turbulence.setAttribute('type', 'turbulence');
-turbulence.setAttribute('baseFrequency', '0.004 0.006');
-turbulence.setAttribute('numOctaves', '1');
-turbulence.setAttribute('seed', '8');
-turbulence.setAttribute('result', 'liquidNoise');
-
-const displacement = document.createElementNS(
-  svgNS,
-  'feDisplacementMap'
-);
-
-displacement.setAttribute('in', 'SourceGraphic');
-displacement.setAttribute('in2', 'liquidNoise');
-displacement.setAttribute('scale', '5');
-displacement.setAttribute('xChannelSelector', 'R');
-displacement.setAttribute('yChannelSelector', 'G');
-
-filter.setAttribute('x', '-20%');
-filter.setAttribute('y', '-20%');
-filter.setAttribute('width', '140%');
-filter.setAttribute('height', '140%');
-
-filter.append(turbulence, displacement);
-root.appendChild(filters);
-
-let magnifiedSource: Element | null = null;
-let magnifiedClone: HTMLElement | null = null;
-
-const hideMagnifier = () => {
-  magnifier.style.display = 'none';
-  mirror.replaceChildren();
-
-  magnifiedSource = null;
-  magnifiedClone = null;
-};
-
-
-    const hasDirectText = (element: Element) =>
-      Array.from(element.childNodes).some(
-        node =>
-          node.nodeType === Node.TEXT_NODE &&
-          !!node.textContent?.trim()
-      );
-
-    const findTextElement = (
-      element: Element | null
-    ): HTMLElement | null => {
-      let current = element;
-
-      while (
-        current &&
-        current !== document.body &&
-        current !== document.documentElement
-      ) {
-        const tag = current.tagName.toLowerCase();
-
-        if (
-          !['script', 'style', 'noscript', 'svg', 'path'].includes(tag) &&
-          current instanceof HTMLElement &&
-          hasDirectText(current)
-        ) {
-          return current;
-        }
-
-        current = current.parentElement;
-      }
-
-      return null;
-    };
-
-    const copyTextStyles = (source: Element, clone: Element) => {
-      const sourceStyle = window.getComputedStyle(source);
-      const cloneStyle = (clone as HTMLElement).style;
-
-      const properties = [
-        'font-family',
-        'font-size',
-        'font-weight',
-        'font-style',
-        'font-stretch',
-        'line-height',
-        'letter-spacing',
-        'word-spacing',
-        'text-align',
-        'text-transform',
-        'text-decoration',
-        'text-shadow',
-        'white-space',
-        'color',
-        'direction',
-        'opacity',
-        'writing-mode'
-      ];
-
-      properties.forEach(property => {
-        cloneStyle.setProperty(
-          property,
-          sourceStyle.getPropertyValue(property)
-        );
-      });
-
-      const sourceChildren = Array.from(source.children);
-      const cloneChildren = Array.from(clone.children);
-
-      sourceChildren.forEach((child, index) => {
-        const matchingClone = cloneChildren[index];
-
-        if (matchingClone) {
-          copyTextStyles(child, matchingClone);
-        }
-      });
-    };
-
-    const updateMagnifier = (clientX: number, clientY: number) => {
-      const rootRect = root.getBoundingClientRect();
-      const x = clientX - rootRect.left;
-      const y = clientY - rootRect.top;
-
-      const hit = document.elementFromPoint(clientX, clientY);
-      const source = findTextElement(hit);
-
-      if (!source || !source.getClientRects().length) {
-        hideMagnifier();
-        return;
-      }
-
-      const sourceStyle = window.getComputedStyle(source);
-
-      if (
-        sourceStyle.visibility === 'hidden' ||
-        sourceStyle.display === 'none' ||
-        Number(sourceStyle.opacity) === 0
-      ) {
-        hideMagnifier();
-        return;
-      }
-
-      const rect = source.getBoundingClientRect();
-
-      if (!rect.width || !rect.height) {
-        hideMagnifier();
-        return;
-      }
-
-      if (source !== magnifiedSource) {
-        mirror.replaceChildren();
-
-        const clone = source.cloneNode(true) as HTMLElement;
-
-        copyTextStyles(source, clone);
-
-        // Remove identifiers and interactive attributes from the visual clone.
-        clone.removeAttribute('id');
-        clone.removeAttribute('tabindex');
-        clone.removeAttribute('contenteditable');
-
-        clone.querySelectorAll('[id], [tabindex], [contenteditable]').forEach(node => {
-          node.removeAttribute('id');
-          node.removeAttribute('tabindex');
-          node.removeAttribute('contenteditable');
-        });
-
-        clone.querySelectorAll(
-          'script, iframe, video, audio, canvas'
-        ).forEach(node => node.remove());
-
-        clone.style.position = 'absolute';
-        clone.style.margin = '0';
-        clone.style.pointerEvents = 'none';
-        clone.style.boxSizing = 'border-box';
-        clone.style.background = 'transparent';
-        clone.style.border = '0';
-        clone.style.outline = '0';
-        clone.style.boxShadow = 'none';
-        clone.style.transform = 'scale(1.055)';
-        clone.style.willChange = 'transform, filter';
-        clone.style.transformOrigin = 'center';
-        clone.style.filter = `url(#${filterId})`;
-
-        mirror.appendChild(clone);
-
-        magnifiedSource = source;
-        magnifiedClone = clone;
-      }
-
-      if (!magnifiedClone) return;
-
-      magnifiedClone.style.left = `${rect.left - rootRect.left}px`;
-      magnifiedClone.style.top = `${rect.top - rootRect.top}px`;
-      magnifiedClone.style.width = `${rect.width}px`;
-      magnifiedClone.style.height = `${rect.height}px`;
-
-      magnifiedClone.style.transformOrigin =
-     `${clientX - rect.left}px ${clientY - rect.top}px`;
-
-      const radius = Math.max(
-        42,
-        (settingsRef.current?.size ?? 50) * 1.15
-      );
-
-      magnifier.style.display = 'block';
-
-      const liquidMask = `
-        radial-gradient(
-          circle ${radius}px at ${x}px ${y}px,
-          rgba(0,0,0,1) 0%,
-          rgba(0,0,0,1) 38%,
-          rgba(0,0,0,0.85) 58%,
-          rgba(0,0,0,0.35) 78%,
-          transparent 100%
-        )
-      `;
-
-      mirror.style.maskImage = liquidMask;
-      mirror.style.webkitMaskImage = liquidMask;
-      };
-
-        const scene = new THREE.Scene();
+    const scene = new THREE.Scene();
     const pmrem = new THREE.PMREMGenerator(renderer);
     const room = new RoomEnvironment();
     const environment = pmrem.fromScene(room, 0.03);
-
     pmrem.dispose();
     scene.environment = environment.texture;
     scene.environmentRotation.set(-0.9, 0.35, 0);
@@ -661,89 +712,37 @@ const hideMagnifier = () => {
         )
       }
     };
-
-    const coat = (shader: THREE.WebGLProgramParametersWithUniforms) =>
-      sculpt(shader, field, SURFACE);
-
-    const blobPhysical = new THREE.MeshPhysicalMaterial({
-      transparent: true,
-      opacity: BLOB_OPACITY,
-      depthWrite: false,
-      metalness: 0,
-      roughness: 0.2
-    });
-
-    const blobFlat = new THREE.MeshBasicMaterial({
-      transparent: true,
-      opacity: BLOB_OPACITY,
-      depthWrite: false
-    });
-
+    const coat = (shader: THREE.WebGLProgramParametersWithUniforms) => sculpt(shader, field, SURFACE);
+    const blobPhysical = new THREE.MeshPhysicalMaterial({ transparent: true });
+    const blobFlat = new THREE.MeshBasicMaterial({ transparent: true });
     blobPhysical.onBeforeCompile = coat;
     blobFlat.onBeforeCompile = coat;
-
-    const cast = new THREE.MeshDepthMaterial({
-      depthPacking: THREE.RGBADepthPacking
-    });
-
-    cast.onBeforeCompile = shader =>
-      sculpt(
-        shader,
-        field,
-        'if (blobShape(vBlobSpot, 0.0).x > 0.0) discard;'
+    const cast = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking });
+    cast.onBeforeCompile = shader => sculpt(shader, field, 'if (blobShape(vBlobSpot, 0.0).x > 0.0) discard;');
+    const sprayPhysical = new THREE.MeshPhysicalMaterial({ transparent: true });
+    sprayPhysical.onBeforeCompile = shader => {
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <opaque_fragment>',
+        'diffuseColor.a *= clamp(0.012 + 1.4 * pow(1.0 - abs(normal.z), 3.0), 0.0, 1.0);\n#include <opaque_fragment>'
       );
-
-    const sprayPhysical = new THREE.MeshPhysicalMaterial({
-      transparent: true,
-      opacity: BLOB_OPACITY,
-      depthWrite: false,
-      metalness: 0,
-      roughness: 0.2
-    });
-
-    const sprayFlat = new THREE.MeshBasicMaterial({
-      transparent: true,
-      opacity: BLOB_OPACITY,
-      depthWrite: false
-    });
-
-    const blob = new THREE.Mesh<
-      THREE.PlaneGeometry,
-      THREE.Material
-    >(
-      new THREE.PlaneGeometry(1, 1),
-      blobPhysical
-    );
-
+    };
+    const sprayFlat = new THREE.MeshBasicMaterial();
+    const blob = new THREE.Mesh<THREE.PlaneGeometry, THREE.Material>(new THREE.PlaneGeometry(1, 1), blobPhysical);
     blob.castShadow = true;
     blob.frustumCulled = false;
     blob.customDepthMaterial = cast;
     scene.add(blob);
 
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(1, 1),
-      new THREE.ShadowMaterial({ opacity: 0.22 })
-    );
-
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShadowMaterial({ opacity: 0.22 }));
     ground.receiveShadow = true;
     scene.add(ground);
 
     const sphere = new THREE.SphereGeometry(1, 32, 24);
-
-    const spray = new THREE.InstancedMesh<
-      THREE.SphereGeometry,
-      THREE.Material
-    >(
-      sphere,
-      sprayPhysical,
-      MAX_DROPS
-    );
-
+    const spray = new THREE.InstancedMesh<THREE.SphereGeometry, THREE.Material>(sphere, sprayPhysical, MAX_DROPS);
     spray.castShadow = true;
     spray.frustumCulled = false;
     spray.count = 0;
     scene.add(spray);
-
     const placement = new THREE.Matrix4();
     const spin = new THREE.Quaternion();
     const stretchAxis = new THREE.Vector3();
@@ -751,22 +750,18 @@ const hideMagnifier = () => {
     const spot = new THREE.Vector3();
     const extent = new THREE.Vector3();
 
-    const reducedMotion =
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-
+    const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const view = { width: 1, height: 1 };
-
     const pointer = {
-      x: 0,
-      y: 0,
-      inside: false,
-      down: false,
-      hover: false,
-      seen: false
-    };
-
+  x: 0,
+  y: 0,
+  inside: false,
+  down: false,
+  hover: false,
+  seen: false,
+  external: false,
+};
     const anchor = createBody();
-
     const core = Array.from({ length: CORE }, (_, i) => ({
       ...createBody(),
       spread: i / (CORE - 1),
@@ -776,18 +771,11 @@ const hideMagnifier = () => {
       ty: 0,
       grow: 1
     }));
-
     const chain = Array.from({ length: MAX_TRAIL }, createBody);
     const drops: Drop[] = [];
-
     const swell = { value: 0, velocity: 0 };
     const mass = { value: 1, wait: 0 };
-
-    const seeds = Array.from(
-      { length: 4 },
-      () => Math.random() * Math.PI * 2
-    );
-
+    const seeds = Array.from({ length: 4 }, () => Math.random() * Math.PI * 2);
     let clock = Math.random() * 60;
     let dripping = 0;
     let raf = 0;
@@ -795,24 +783,20 @@ const hideMagnifier = () => {
     let alive = true;
     let restoreCursor: (() => void) | null = null;
     let calm = 0;
-    let resizePending = false;
 
+    let resizePending = false;
     const applyResize = () => {
       view.width = Math.max(1, root.clientWidth);
       view.height = Math.max(1, root.clientHeight);
-
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.setSize(view.width, view.height, false);
-
       camera.left = -view.width / 2;
       camera.right = view.width / 2;
       camera.top = view.height / 2;
       camera.bottom = -view.height / 2;
       camera.updateProjectionMatrix();
-
       const reach = Math.max(view.width, view.height) * 0.75;
       const frustum = key.shadow.camera;
-
       frustum.left = -reach;
       frustum.right = reach;
       frustum.top = reach;
@@ -820,7 +804,6 @@ const hideMagnifier = () => {
       frustum.near = 1;
       frustum.far = reach * 6;
       frustum.updateProjectionMatrix();
-
       ground.scale.set(view.width * 1.5, view.height * 1.5, 1);
     };
 
@@ -832,27 +815,19 @@ const hideMagnifier = () => {
     const apply = () => {
       const s = settingsRef.current!;
       const tint = new THREE.Color();
-
       try {
         tint.set(s.color);
       } catch {
         tint.set('#ffffff');
       }
-
       for (const physical of [blobPhysical, sprayPhysical]) {
         physical.color.copy(tint);
-
-        physical.transparent = true;
-        physical.opacity = BLOB_OPACITY;
-        physical.depthWrite = false;
-
         physical.metalness = 0;
         physical.roughness = 0.2;
         physical.clearcoat = 0;
         physical.clearcoatRoughness = 0;
         physical.iridescence = 0;
         physical.envMapIntensity = 1;
-
         if (s.material === 'chrome') {
           physical.metalness = 1;
           physical.roughness = mix(0.3, 0.04, s.shine);
@@ -872,34 +847,19 @@ const hideMagnifier = () => {
           physical.iridescenceThicknessRange = [240, 820];
           physical.envMapIntensity = 1.15;
         }
-
         physical.needsUpdate = true;
       }
-
       blobFlat.color.copy(tint);
-      blobFlat.transparent = true;
-      blobFlat.opacity = BLOB_OPACITY;
-      blobFlat.depthWrite = false;
-
       sprayFlat.color.copy(tint);
-      sprayFlat.transparent = true;
-      sprayFlat.opacity = BLOB_OPACITY;
-      sprayFlat.depthWrite = false;
-
       const ink = s.material === 'ink';
-
       blob.material = ink ? blobFlat : blobPhysical;
       spray.material = ink ? sprayFlat : sprayPhysical;
-
       ground.material.opacity = 0.22;
       root.style.mixBlendMode = s.blend;
-
       const parent = root.parentElement;
-
       if (s.hideCursor && parent && !restoreCursor) {
         const previous = parent.style.cursor;
         parent.style.cursor = 'none';
-
         restoreCursor = () => {
           parent.style.cursor = previous;
         };
@@ -907,7 +867,6 @@ const hideMagnifier = () => {
         restoreCursor();
         restoreCursor = null;
       }
-
       start();
     };
 
@@ -924,93 +883,46 @@ const hideMagnifier = () => {
       const rect = root.getBoundingClientRect();
       const x = event.clientX - rect.left;
       const y = event.clientY - rect.top;
-
-      return {
-        x,
-        y,
-        inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height
-      };
+      return { x, y, inside: x >= 0 && y >= 0 && x <= rect.width && y <= rect.height };
     };
 
     const onMove = (event: PointerEvent) => {
+      if (pointer.external) return;
       if (event.pointerType === 'touch' && !pointer.down) return;
-
       const spot = locate(event);
-
-      if (
-        spot.inside &&
-        (!pointer.inside || !pointer.seen) &&
-        swell.value < 0.05
-      ) {
-        place(spot.x, spot.y);
-      }
-
+      if (spot.inside && (!pointer.inside || !pointer.seen) && swell.value < 0.05) place(spot.x, spot.y);
       pointer.x = spot.x;
       pointer.y = spot.y;
       pointer.inside = spot.inside;
       pointer.seen = true;
-
-      const target =
-        event.target instanceof Element ? event.target : null;
-
+      const target = event.target instanceof Element ? event.target : null;
       pointer.hover = spot.inside && !!target?.closest(INTERACTIVE);
-
-      if (spot.inside) {
-        updateMagnifier(event.clientX, event.clientY);
-      } else {
-        hideMagnifier();
-      }
-
       start();
     };
 
     const burst = () => {
       const s = settingsRef.current!;
       const radius = (s.size / 2) * Math.cbrt(mass.value);
-
       for (const ball of core) {
         const angle = Math.random() * Math.PI * 2;
-        const push =
-          radius *
-          mix(4, 9, Math.random()) *
-          mix(0.6, 1.2, s.wobble);
-
+        const push = radius * mix(4, 9, Math.random()) * mix(0.6, 1.2, s.wobble);
         ball.vx += Math.cos(angle) * push;
         ball.vy += Math.sin(angle) * push;
       }
-
       if (!s.splash) return;
-
       const size = mix(0.12, 0.42, s.splashSize);
       const speed = mix(320, 1600, s.splashSpeed);
       const offset = Math.random() * Math.PI * 2;
-
       const fresh: Drop[] = [];
       let lost = 0;
-
       for (let i = 0; i < s.splashCount; i++) {
-        const angle =
-          offset +
-          (i / s.splashCount) * Math.PI * 2 +
-          (Math.random() - 0.5) * (Math.PI / s.splashCount);
-
+        const angle = offset + (i / s.splashCount) * Math.PI * 2 + (Math.random() - 0.5) * (Math.PI / s.splashCount);
         const grain = Math.random();
-
-        const pace =
-          speed *
-          mix(1.3, 0.75, grain) *
-          mix(0.85, 1.15, Math.random());
-
-        const r =
-          (s.size / 2) *
-          size *
-          mix(0.65, 1.3, grain);
-
+        const pace = speed * mix(1.3, 0.75, grain) * mix(0.85, 1.15, Math.random());
+        const r = (s.size / 2) * size * mix(0.65, 1.3, grain);
         const vx = Math.cos(angle) * pace + anchor.vx * 0.4;
         const vy = Math.sin(angle) * pace + anchor.vy * 0.4;
-
         lost += Math.pow(r / (s.size / 2), 3);
-
         fresh.push({
           x: anchor.x + Math.cos(angle) * radius * 0.35,
           y: anchor.y + Math.sin(angle) * radius * 0.35,
@@ -1027,22 +939,11 @@ const hideMagnifier = () => {
           sink: -1
         });
       }
-
       const before = mass.value;
-
-      mass.value = Math.max(
-        0.2,
-        before - clamp(lost * 2.4, 0.25, 0.7)
-      );
-
+      mass.value = Math.max(0.2, before - clamp(lost * 2.4, 0.25, 0.7));
       mass.wait = 0.28;
-
       for (const drop of fresh) {
-        drop.share =
-          ((before - mass.value) *
-            Math.pow(drop.r / (s.size / 2), 3)) /
-          lost;
-
+        drop.share = ((before - mass.value) * Math.pow(drop.r / (s.size / 2), 3)) / lost;
         if (drops.length >= MAX_DROPS) drops.shift();
         drops.push(drop);
       }
@@ -1051,61 +952,35 @@ const hideMagnifier = () => {
     const onDown = (event: PointerEvent) => {
       const spot = locate(event);
       if (!spot.inside) return;
-
-      if (event.pointerType === 'touch' && swell.value < 0.05) {
-        place(spot.x, spot.y);
-      }
-
+      if (event.pointerType === 'touch' && swell.value < 0.05) place(spot.x, spot.y);
       pointer.x = spot.x;
       pointer.y = spot.y;
       pointer.inside = true;
       pointer.seen = true;
       pointer.down = true;
-
-      const target =
-        event.target instanceof Element ? event.target : null;
-
-      pointer.hover = !!target?.closest(INTERACTIVE);
-
       swell.velocity -= 2;
-
       if (!reducedMotion) burst();
-
-      // Show the magnifier on touch as well as mouse.
-      updateMagnifier(event.clientX, event.clientY);
-
       start();
     };
 
     const onUp = (event: PointerEvent) => {
       if (!pointer.down) return;
-
       pointer.down = false;
       swell.velocity += 1.2;
-
-      if (event.pointerType === 'touch') {
-        pointer.inside = false;
-        hideMagnifier();
-      }
-
+      if (event.pointerType === 'touch') pointer.inside = false;
       start();
     };
 
     const onLeave = (event: PointerEvent) => {
       if (event.relatedTarget) return;
-
       pointer.inside = false;
       pointer.down = false;
-      hideMagnifier();
-
       start();
     };
 
     const onBlur = () => {
       pointer.inside = false;
       pointer.down = false;
-      hideMagnifier();
-
       start();
     };
 
@@ -1119,101 +994,47 @@ const hideMagnifier = () => {
       frameX = 0,
       frameY = 0
     ) => {
-      body.vx +=
-        ((tx - body.x) * stiffness -
-          (body.vx - frameX) * damping) *
-        h;
-
-      body.vy +=
-        ((ty - body.y) * stiffness -
-          (body.vy - frameY) * damping) *
-        h;
-
+      body.vx += ((tx - body.x) * stiffness - (body.vx - frameX) * damping) * h;
+      body.vy += ((ty - body.y) * stiffness - (body.vy - frameY) * damping) * h;
       body.x += body.vx * h;
       body.y += body.vy * h;
     };
-        const step = (dt: number) => {
+
+    const step = (dt: number) => {
       const s = settingsRef.current!;
       const radius = s.size / 2;
       const steps = Math.max(1, Math.ceil(dt / (1 / 240)));
       const h = dt / steps;
-
-      const anchorStiffness = reducedMotion
-        ? 2400
-        : mix(1200, 160, s.lag);
-
+      const anchorStiffness = reducedMotion ? 2400 : mix(1200, 160, s.lag);
       const coreStiffness = mix(900, 260, s.lag);
       const linkStiffness = mix(30000, 1500, s.stretch);
-
-      const linkDamping =
-        2 *
-        Math.sqrt(linkStiffness) *
-        mix(0.95, 0.65, s.wobble);
-
+      const linkDamping = 2 * Math.sqrt(linkStiffness) * mix(0.95, 0.65, s.wobble);
       const bounce = mix(0.95, 0.4, s.wobble);
       const visible = pointer.inside && pointer.seen;
+      const swellTarget = visible ? (pointer.down ? 0.86 : pointer.hover ? 1.3 : 1) : 0;
 
-      const swellTarget = visible
-        ? pointer.down
-          ? 0.86
-          : pointer.hover
-            ? 1.3
-            : 1
-        : 0;
-
-      if (!reducedMotion) {
-        clock += dt * 4 * Math.pow(s.morphSpeed, 1.5);
-      }
-
-      const bend =
-        s.morph * (0.6 + 0.4 * Math.sin(clock * 0.71 + seeds[0]));
-
+      if (!reducedMotion) clock += dt * 4 * Math.pow(s.morphSpeed, 1.5);
+      const bend = s.morph * (0.6 + 0.4 * Math.sin(clock * 0.71 + seeds[0]));
       const bendAngle = clock * 0.23 + seeds[1];
-
-      const fold =
-        s.morph *
-        0.8 *
-        (0.5 + 0.5 * Math.sin(clock * 0.53 + seeds[2]));
-
+      const fold = s.morph * 0.8 * (0.5 + 0.5 * Math.sin(clock * 0.53 + seeds[2]));
       const foldAngle = seeds[3] - clock * 0.17;
-
       let strain = 0;
-
       for (const ball of core) {
-        ball.shape =
-          bend * Math.cos(2 * (ball.angle - bendAngle)) +
-          fold * Math.cos(3 * (ball.angle - foldAngle));
-
+        ball.shape = bend * Math.cos(2 * (ball.angle - bendAngle)) + fold * Math.cos(3 * (ball.angle - foldAngle));
         strain += (ball.shape * ball.shape) / CORE;
       }
-
       const hold = 1 / (1 + 0.3 * strain);
-
       for (const ball of core) {
-        const out =
-          radius *
-          clamp(0.14 + 0.75 * ball.shape, 0, 0.8) *
-          hold;
-
+        const out = radius * clamp(0.14 + 0.75 * ball.shape, 0, 0.8) * hold;
         ball.tx = Math.cos(ball.angle) * out;
         ball.ty = Math.sin(ball.angle) * out;
         ball.grow = (1 + 0.35 * ball.shape) * hold;
       }
 
       for (let i = 0; i < steps; i++) {
-        integrate(
-          anchor,
-          pointer.x,
-          pointer.y,
-          anchorStiffness,
-          2 * Math.sqrt(anchorStiffness) * 0.9,
-          h
-        );
-
+        integrate(anchor, pointer.x, pointer.y, anchorStiffness, 2 * Math.sqrt(anchorStiffness) * 0.9, h);
         for (const ball of core) {
-          const k =
-            coreStiffness * mix(1.3, 0.7, ball.spread);
-
+          const k = coreStiffness * mix(1.3, 0.7, ball.spread);
           integrate(
             ball,
             anchor.x + ball.tx,
@@ -1225,114 +1046,50 @@ const hideMagnifier = () => {
             anchor.vy
           );
         }
-
         for (let c = 0; c < s.trail; c++) {
           const leader = c > 0 ? chain[c - 1] : anchor;
-
-          integrate(
-            chain[c],
-            leader.x,
-            leader.y,
-            linkStiffness,
-            linkDamping,
-            h
-          );
+          integrate(chain[c], leader.x, leader.y, linkStiffness, linkDamping, h);
         }
-
         const fall = s.splashGravity * 2200;
         const inward = 1 - Math.exp(-18 * h);
-
         for (const drop of drops) {
           drop.age += h;
-
           if (drop.sink >= 0) {
             const sunk = Math.min(1, drop.sink + h / 0.14);
-
-            mass.value = Math.min(
-              1.35,
-              mass.value + drop.share * (sunk - drop.sink)
-            );
-
+            mass.value = Math.min(1.35, mass.value + drop.share * (sunk - drop.sink));
             drop.sink = sunk;
             drop.x += (anchor.x - drop.x) * inward;
             drop.y += (anchor.y - drop.y) * inward;
-
             continue;
           }
-
           const ease = Math.exp(-drop.drag * h);
-
           drop.vx = drop.cx + (drop.vx - drop.cx) * ease;
-          drop.vy =
-            drop.cy +
-            (drop.vy - drop.cy) * ease +
-            fall * h;
-
+          drop.vy = drop.cy + (drop.vy - drop.cy) * ease + fall * h;
           drop.x += drop.vx * h;
           drop.y += drop.vy * h;
         }
-
         swell.velocity +=
-          ((swellTarget - swell.value) * 300 -
-            swell.velocity *
-              2 *
-              Math.sqrt(300) *
-              mix(0.8, 0.38, s.wobble)) *
-          h;
-
+          ((swellTarget - swell.value) * 300 - swell.velocity * 2 * Math.sqrt(300) * mix(0.8, 0.38, s.wobble)) * h;
         swell.value += swell.velocity * h;
-
         if (swell.value < 0) {
           swell.value = 0;
           swell.velocity = Math.max(0, swell.velocity);
         }
       }
 
-      const body =
-        radius *
-        Math.max(swell.value, 0) *
-        Math.cbrt(mass.value);
-
+      const body = radius * Math.max(swell.value, 0) * Math.cbrt(mass.value);
       const touching = (drop: Drop, bodies: Body[]) =>
-        bodies.some(
-          part =>
-            part.size > 0 &&
-            Math.hypot(drop.x - part.x, drop.y - part.y) <
-              part.size + drop.r * 0.9
-        );
-
-      const tail =
-        s.trail > 0
-          ? chain[s.trail - 1]
-          : core[CORE - 1];
-
+        bodies.some(part => part.size > 0 && Math.hypot(drop.x - part.x, drop.y - part.y) < part.size + drop.r * 0.9);
+      const tail = s.trail > 0 ? chain[s.trail - 1] : core[CORE - 1];
       const rush = Math.hypot(anchor.vx, anchor.vy);
-
-      if (visible && !reducedMotion) {
-        dripping +=
-          dt *
-          s.drip *
-          26 *
-          clamp((rush - 600) / 1800, 0, 1);
-      }
-
+      if (visible && !reducedMotion) dripping += dt * s.drip * 26 * clamp((rush - 600) / 1800, 0, 1);
       while (dripping >= 1) {
         dripping -= 1;
-
         const r = radius * mix(0.07, 0.17, Math.random());
-
-        if (
-          Math.hypot(tail.x - anchor.x, tail.y - anchor.y) <
-          body + r * 2
-        ) {
-          continue;
-        }
-
+        if (Math.hypot(tail.x - anchor.x, tail.y - anchor.y) < body + r * 2) continue;
         const share = Math.pow(r / radius, 3) * 2.4;
         mass.value = Math.max(0.2, mass.value - share);
-
         if (drops.length >= MAX_DROPS) drops.shift();
-
         drops.push({
           x: tail.x + (Math.random() - 0.5) * r,
           y: tail.y + (Math.random() - 0.5) * r,
@@ -1349,10 +1106,8 @@ const hideMagnifier = () => {
           sink: -1
         });
       }
-
       for (let i = drops.length - 1; i >= 0; i--) {
         const drop = drops[i];
-
         if (
           drop.free &&
           drop.sink < 0 &&
@@ -1361,100 +1116,44 @@ const hideMagnifier = () => {
           (touching(drop, core) || touching(drop, chain))
         ) {
           drop.sink = 0;
-
           const kick = Math.min(0.5, drop.share * 4);
-
           for (const ball of core) {
             ball.vx += (drop.vx - anchor.vx) * kick;
             ball.vy += (drop.vy - anchor.vy) * kick;
           }
         }
-
         const margin = drop.r * 3;
-
         const outside =
-          drop.x < -margin ||
-          drop.y < -margin ||
-          drop.x > view.width + margin ||
-          drop.y > view.height + margin;
-
-        if (
-          outside ||
-          drop.sink >= 1 ||
-          drop.age > drop.life
-        ) {
-          drops.splice(i, 1);
-        }
+          drop.x < -margin || drop.y < -margin || drop.x > view.width + margin || drop.y > view.height + margin;
+        if (outside || drop.sink >= 1 || drop.age > drop.life) drops.splice(i, 1);
       }
-
-      if (mass.wait > 0) {
-        mass.wait -= dt;
-      } else {
-        mass.value +=
-          (1 - mass.value) *
-          (1 - Math.exp(-dt * mix(0.9, 6, s.regrow)));
-      }
+      if (mass.wait > 0) mass.wait -= dt;
+      else mass.value += (1 - mass.value) * (1 - Math.exp(-dt * mix(0.9, 6, s.regrow)));
     };
 
     const build = () => {
       const s = settingsRef.current!;
-
       const full = (s.size / 2) * Math.max(swell.value, 0);
       const radius = full * Math.cbrt(mass.value);
       const present = radius >= 0.5;
-
       const blend = radius * mix(0.3, 0.9, s.goo);
       const release = radius + blend;
       const lift = mix(0.3, 1, s.depth);
       const room = MAX_PARTS - CORE - s.trail;
-
       const parts: Part[] = [];
       const merging: Part[] = [];
-
       spray.count = 0;
-
       for (const part of core) part.size = 0;
       for (const part of chain) part.size = 0;
 
       for (const drop of drops) {
-        const gap = Math.hypot(
-          drop.x - anchor.x,
-          drop.y - anchor.y
-        );
-
-        const rise =
-          drop.free || !present
-            ? 1
-            : clamp((gap - radius * 0.55) / (radius * 0.6), 0, 1);
-
-        const fade = Math.min(
-          rise * rise * (3 - 2 * rise),
-          drop.age / 0.06,
-          (drop.life - drop.age) / 0.9
-        );
-
-        const r =
-          drop.r *
-          fade *
-          (drop.sink < 0 ? 1 : Math.cbrt(1 - drop.sink));
-
+        const gap = Math.hypot(drop.x - anchor.x, drop.y - anchor.y);
+        const rise = drop.free || !present ? 1 : clamp((gap - radius * 0.55) / (radius * 0.6), 0, 1);
+        const fade = Math.min(rise * rise * (3 - 2 * rise), drop.age / 0.06, (drop.life - drop.age) / 0.9);
+        const r = drop.r * fade * (drop.sink < 0 ? 1 : Math.cbrt(1 - drop.sink));
         if (r < 0.6) continue;
-
-        if (
-          present &&
-          merging.length < room &&
-          (drop.sink >= 0 || (!drop.free && gap < release + r))
-        ) {
-          const firm =
-            drop.sink >= 0
-              ? 0
-              : clamp(
-                  (gap - radius * 0.6) /
-                    (release + r - radius * 0.6),
-                  0,
-                  1
-                );
-
+        if (present && merging.length < room && (drop.sink >= 0 || (!drop.free && gap < release + r))) {
+          const firm = drop.sink >= 0 ? 0 : clamp((gap - radius * 0.6) / (release + r - radius * 0.6), 0, 1);
           merging.push([
             drop.x,
             drop.y,
@@ -1462,161 +1161,58 @@ const hideMagnifier = () => {
             drop.y,
             r,
             r,
-            Math.min(blend, r * 1.2) *
-              (1 - firm * firm * (3 - 2 * firm))
+            Math.min(blend, r * 1.2) * (1 - firm * firm * (3 - 2 * firm))
           ]);
-
           continue;
         }
-
         drop.free = true;
-
         if (spray.count >= MAX_DROPS) continue;
-
         const speed = Math.hypot(drop.vx, drop.vy);
-
-        const settle = present
-          ? clamp((gap - release - r) / (r * 2), 0, 1)
-          : 1;
-
-        const pull =
-          1 +
-          Math.min(speed / 2600, 0.6) *
-            s.stretch *
-            settle;
-
+        const settle = present ? clamp((gap - release - r) / (r * 2), 0, 1) : 1;
+        const pull = 1 + Math.min(speed / 2600, 0.6) * s.stretch * settle;
         stretchAxis.set(drop.vx, -drop.vy, 0);
-
-        if (speed > 1) {
-          spin.setFromUnitVectors(xAxis, stretchAxis.normalize());
-        } else {
-          spin.identity();
-        }
-
-        spot.set(
-          drop.x - view.width / 2,
-          view.height / 2 - drop.y,
-          0
-        );
-
-        extent.set(
-          r * pull,
-          r / Math.sqrt(pull),
-          (r / Math.sqrt(pull)) * lift
-        );
-
+        if (speed > 1) spin.setFromUnitVectors(xAxis, stretchAxis.normalize());
+        else spin.identity();
+        spot.set(drop.x - view.width / 2, view.height / 2 - drop.y, 0);
+        extent.set(r * pull, r / Math.sqrt(pull), (r / Math.sqrt(pull)) * lift);
         placement.compose(spot, spin, extent);
-
         spray.setMatrixAt(spray.count, placement);
         spray.count++;
       }
-
       spray.instanceMatrix.needsUpdate = true;
 
       const floor = -(s.size / 2) * 0.9 * lift;
-
       ground.position.set(0, 0, floor);
       key.target.position.set(0, 0, floor);
-
-      key.position
-        .set(-0.42, 0.5, 0.76)
-        .multiplyScalar(Math.max(view.width, view.height) * 2);
-
-      if (!present) {
-        return {
-          blob: false,
-          spray: spray.count > 0
-        };
-      }
+      key.position.set(-0.42, 0.5, 0.76).multiplyScalar(Math.max(view.width, view.height) * 2);
+      if (!present) return { blob: false, spray: spray.count > 0 };
 
       for (const ball of core) {
         const r = radius * HEAD_RADIUS * ball.grow;
-
         ball.size = r + radius * 0.3;
-
-        parts.push([
-          ball.x,
-          ball.y,
-          ball.x,
-          ball.y,
-          r,
-          r,
-          radius * HEAD_BLEND
-        ]);
+        parts.push([ball.x, ball.y, ball.x, ball.y, r, r, radius * HEAD_BLEND]);
       }
-
       const route = [anchor, ...chain.slice(0, s.trail)];
       const marks = [0];
-
       for (let c = 1; c < route.length; c++) {
-        marks.push(
-          marks[c - 1] +
-            Math.hypot(
-              route[c].x - route[c - 1].x,
-              route[c].y - route[c - 1].y
-            )
-        );
+        marks.push(marks[c - 1] + Math.hypot(route[c].x - route[c - 1].x, route[c].y - route[c - 1].y));
       }
-
       const length = marks[marks.length - 1];
-
       const grown = clamp(length / radius, 0, 1);
-
-      const start =
-        radius *
-        mix(
-          0.6,
-          0.95,
-          grown * grown * (3 - 2 * grown)
-        );
-
-      const taper = mix(
-        0.75,
-        1.6,
-        clamp(length / (radius * 6), 0, 1)
-      );
-
-      const thickness = (u: number) =>
-        mix(radius * 0.1, start, Math.pow(1 - u, taper));
-
+      const start = radius * mix(0.6, 0.95, grown * grown * (3 - 2 * grown));
+      const taper = mix(0.75, 1.6, clamp(length / (radius * 6), 0, 1));
+      const thickness = (u: number) => mix(radius * 0.1, start, Math.pow(1 - u, taper));
       const sample = (distance: number) => {
         let c = 1;
-
-        while (
-          c < marks.length - 1 &&
-          marks[c] < distance
-        ) {
-          c++;
-        }
-
+        while (c < marks.length - 1 && marks[c] < distance) c++;
         const span = marks[c] - marks[c - 1];
-
-        const t =
-          span > 0
-            ? clamp(
-                (distance - marks[c - 1]) / span,
-                0,
-                1
-              )
-            : 0;
-
-        return [
-          mix(route[c - 1].x, route[c].x, t),
-          mix(route[c - 1].y, route[c].y, t)
-        ];
+        const t = span > 0 ? clamp((distance - marks[c - 1]) / span, 0, 1) : 0;
+        return [mix(route[c - 1].x, route[c].x, t), mix(route[c - 1].y, route[c].y, t)];
       };
-
-      for (let c = 0; c < s.trail; c++) {
-        chain[c].size = thickness(
-          length > 0 ? marks[c + 1] / length : 1
-        );
-      }
-
+      for (let c = 0; c < s.trail; c++) chain[c].size = thickness(length > 0 ? marks[c + 1] / length : 1);
       let previous = [anchor.x, anchor.y];
-
       for (let m = 1; m <= s.trail; m++) {
         const next = sample((length * m) / s.trail);
-
         parts.push([
           previous[0],
           previous[1],
@@ -1626,42 +1222,32 @@ const hideMagnifier = () => {
           thickness(m / s.trail),
           radius * 0.06
         ]);
-
         previous = next;
       }
-
       parts.push(...merging);
 
       const seg = field.blobSeg.value;
       const info = field.blobInfo.value;
-
       let minX = Infinity;
       let minY = Infinity;
       let maxX = -Infinity;
       let maxY = -Infinity;
-
       const join = radius * mix(0.2, 0.6, s.goo);
       let top = join;
-
       parts.forEach(([ax, ay, bx, by, r1, r2, k], i) => {
         const x1 = ax - view.width / 2;
         const y1 = view.height / 2 - ay;
         const x2 = bx - view.width / 2;
         const y2 = view.height / 2 - by;
-
         const reach = Math.max(r1, r2) + k;
-
         seg.set([x1, y1, x2, y2], i * 4);
         info.set([r1, r2, k, 0], i * 4);
-
         minX = Math.min(minX, x1 - reach, x2 - reach);
         maxX = Math.max(maxX, x1 + reach, x2 + reach);
         minY = Math.min(minY, y1 - reach, y2 - reach);
         maxY = Math.max(maxY, y1 + reach, y2 + reach);
-
         top = Math.max(top, reach);
       });
-
       field.blobCount.value = parts.length;
       field.blobHeadEnd.value = CORE;
       field.blobTubeEnd.value = CORE + s.trail;
@@ -1669,86 +1255,80 @@ const hideMagnifier = () => {
       field.blobTop.value = top;
       field.blobRef.value = radius;
       field.blobLift.value = lift;
+      blob.position.set((minX + maxX) / 2, (minY + maxY) / 2, 0);
+      blob.scale.set(maxX - minX + 4, maxY - minY + 4, 1);
+      return { blob: true, spray: spray.count > 0 };
+    };
 
-      blob.position.set(
-        (minX + maxX) / 2,
-        (minY + maxY) / 2,
-        0
+    // Magnifier: reads blob state only (position, swell, mass); never writes to the blob or renderer.
+    const glass = supportsBackdropSvg() ? createGlassLens(root, canvas) : null;
+    const lens = glass ? null : createTextLens(() => start());
+    const resolveTarget = (): Element | null => {
+      const wanted = settingsRef.current!.magnifyTarget;
+      if (typeof wanted === 'string') return document.querySelector(wanted);
+      if (wanted instanceof Element) return wanted;
+      return root.parentElement ?? document.body;
+    };
+    const magnifyText = () => {
+      const s = settingsRef.current!;
+      const radius = s.magnify ? (s.size / 2) * Math.max(swell.value, 0) * Math.cbrt(mass.value) * s.magnifyRadius : 0;
+      let x = 0;
+      let y = 0;
+      for (const ball of core) {
+        x += ball.x;
+        y += ball.y;
+      }
+      x /= CORE;
+      y /= CORE;
+      if (glass) {
+        glass.update(x, y, radius, s.magnification);
+        return;
+      }
+      const rect = root.getBoundingClientRect();
+      lens!.update(
+        rect.left + x,
+        rect.top + y,
+        radius,
+        clamp(swell.value, 0, 1),
+        s.magnification,
+        s.magnify ? resolveTarget() : null
       );
-
-      blob.scale.set(
-        maxX - minX + 4,
-        maxY - minY + 4,
-        1
-      );
-
-      return {
-        blob: true,
-        spray: spray.count > 0
-      };
     };
 
     const tick = (now: number) => {
       raf = 0;
-
       if (resizePending) {
         resizePending = false;
         applyResize();
       }
-
       if (!alive) return;
-
-      const dt = Math.min(
-        1 / 30,
-        Math.max(1 / 240, (now - last) / 1000)
-      );
-
+      const dt = Math.min(1 / 30, Math.max(1 / 240, (now - last) / 1000));
       last = now;
-
       step(dt);
-
       const built = build();
       const shown = built.blob || built.spray;
-
       blob.visible = built.blob;
       spray.visible = built.spray;
-
-      ground.visible =
-        shown && settingsRef.current!.shadow;
-
+      ground.visible = shown && settingsRef.current!.shadow;
       renderer.render(scene, camera);
-
+      magnifyText();
       let energy =
         Math.hypot(anchor.vx, anchor.vy) +
         Math.abs(swell.velocity) * 40 +
         drops.length * 100 +
         Math.abs(1 - mass.value) * 400;
-
-      for (const ball of core) {
-        energy += Math.hypot(ball.vx, ball.vy);
-      }
-
-      for (let c = 0; c < settingsRef.current!.trail; c++) {
-        energy += Math.hypot(chain[c].vx, chain[c].vy);
-      }
-
+      for (const ball of core) energy += Math.hypot(ball.vx, ball.vy);
+      for (let c = 0; c < settingsRef.current!.trail; c++) energy += Math.hypot(chain[c].vx, chain[c].vy);
       const breathing =
-        pointer.inside &&
-        settingsRef.current!.morph > 0 &&
-        settingsRef.current!.morphSpeed > 0 &&
-        !reducedMotion;
-
+        pointer.inside && settingsRef.current!.morph > 0 && settingsRef.current!.morphSpeed > 0 && !reducedMotion;
       calm = energy > 1.5 || breathing ? 0 : calm + dt;
-
       if (!shown && !pointer.inside) return;
       if (calm > 0.4) return;
-
       raf = requestAnimationFrame(tick);
     };
 
     function start() {
       if (raf || !alive) return;
-
       calm = 0;
       last = performance.now();
       raf = requestAnimationFrame(tick);
@@ -1756,68 +1336,48 @@ const hideMagnifier = () => {
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(root);
-
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
     window.addEventListener('pointerup', onUp, { passive: true });
     window.addEventListener('pointercancel', onUp, { passive: true });
-
     document.addEventListener('pointerout', onLeave);
     window.addEventListener('blur', onBlur);
 
     applyRef.current = apply;
-
     resize();
     apply();
 
     return () => {
       alive = false;
-
       cancelAnimationFrame(raf);
       applyRef.current = null;
-
+      glass?.destroy();
+      lens?.destroy();
       restoreCursor?.();
-
       resizeObserver.disconnect();
-
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onUp);
-
       document.removeEventListener('pointerout', onLeave);
       window.removeEventListener('blur', onBlur);
-
       blob.geometry.dispose();
       blobPhysical.dispose();
       blobFlat.dispose();
       cast.dispose();
-
       sphere.dispose();
       spray.dispose();
       sprayPhysical.dispose();
       sprayFlat.dispose();
-
       ground.geometry.dispose();
       ground.material.dispose();
-
       environment.dispose();
       renderer.dispose();
-
-      canvas.remove();
-      magnifier.remove();
-      filters.remove();
-      mirror.replaceChildren();
+      if (canvas.parentNode) canvas.parentNode.removeChild(canvas);
     };
-   }, []);
+  }, []);
 
-  return (
-    <div
-      ref={rootRef}
-      className={`blob-cursor ${className}`.trim()}
-      style={style}
-    />
-  );
+  return <div ref={rootRef} className={`blob-cursor ${className}`.trim()} style={style} />;
 };
 
 export default BlobCursor;

@@ -97,6 +97,7 @@ export const OFFERINGS = [
 ] as const
 
 
+
 export interface Step {
   number: string
   title: string
@@ -107,29 +108,34 @@ export interface Step {
 export const STEPS: Step[] = [
   {
     number: '01',
-    title: 'Source',
-    kicker: 'Find the good beans',
-    body: 'We start by listening: your customers, your constraints, your unfair advantages. Good chocolate begins with good cacao, and good work begins with a sharp brief.',
+    kicker: 'STAGE ONE',
+    title: 'Discovery & Planning',
+    body:
+      'We start by understanding your idea, your goals and the people you want to reach. We define the product requirements, identify its essential features and establish a clear direction for the project.',
   },
   {
     number: '02',
-    title: 'Temper',
-    kicker: 'Heat, cool, repeat',
-    body: 'Concepts are heated up and cooled down: explored wide, then cut hard. Tempering is what gives chocolate its snap, and ideas their structure.',
+    kicker: 'STAGE TWO',
+    title: 'Design & Prototyping',
+    body:
+      'We turn the project direction into a considered digital experience. Through user journeys, wireframes, visual interfaces and interactive prototypes, we shape how the product will look, feel and work.',
   },
   {
     number: '03',
-    title: 'Mould',
-    kicker: 'Give it a shape',
-    body: 'The chosen direction becomes a real system in code, with real content, real states and real devices. You see it working, not described.',
+    kicker: 'STAGE THREE',
+    title: 'Development & Testing',
+    body:
+      'We bring the approved designs to life through development. Functionality is built, integrations are connected and the product is tested across devices to refine its usability, performance and reliability.',
   },
   {
     number: '04',
-    title: 'Polish',
-    kicker: 'Until you can see through it',
-    body: 'Edges, easings, accessibility, performance. We refine until nothing distracts from the idea, then launch and stay close for the first weeks.',
+    kicker: 'STAGE FOUR',
+    title: 'Deployment & Launch',
+    body:
+      'We prepare the production environment, configure hosting and domains, deploy the finished product and verify its functionality. Your digital experience is ready to go live.',
   },
 ]
+
 
 export type Category = 'Brand' | 'Product' | 'Motion'
 

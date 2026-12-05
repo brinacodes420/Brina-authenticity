@@ -3,11 +3,9 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
-  height: 100dvh;
   overflow: hidden;
   pointer-events: none;
   z-index: 9999;
-  isolation: isolate;
 }
 
 .blob-cursor-canvas {
@@ -16,42 +14,32 @@
   display: block;
   width: 100%;
   height: 100%;
-  pointer-events: none;
-  z-index: 2;
 }
 
-.blob-cursor-lens {
+/* Glass lens (Chromium): sits under the canvas and warps the page pixels beneath the blob. */
+.blob-lens-glass {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
   pointer-events: none;
-  z-index: 3;
-  overflow: hidden;
 }
 
-.blob-cursor-mirror {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  overflow: hidden;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
+/* Text lens (fallback): the page's real text is temporarily split into per-glyph spans while the blob is
+   over it, then restored to the original text node. Nothing is cloned or hidden. */
+.blob-lens-run {
+  display: inline;
 }
 
-.blob-cursor-mirror > * {
-  position: absolute;
-  pointer-events: none;
-  will-change: transform, filter;
-  backface-visibility: hidden;
+.blob-lens-word {
+  display: inline;
+  white-space: nowrap;
 }
 
-.blob-cursor-filters {
-  position: absolute;
-  width: 0;
-  height: 0;
-  overflow: hidden;
-  pointer-events: none;
+.blob-lens-char {
+  display: inline-block;
+  vertical-align: baseline;
+  white-space: pre;
+  text-decoration: inherit;
+  transform-origin: 50% 50%;
 }

@@ -55,7 +55,7 @@ export default function Hero() {
           coreColor="#D1FAE5"
           backgroundColor="transparent"
           speed={0.5}
-          brightness={0.8}
+          brightness={1}
           opacity={1}
         />
       </div>

@@ -13,7 +13,7 @@ export default function Loader({ onReveal }: LoaderProps) {
   useEffect(() => {
     const timer = window.setTimeout(() => {
       setShowIntro(false);
-    }, 3200);
+    }, 3000);
 
     return () => window.clearTimeout(timer);
   }, []);

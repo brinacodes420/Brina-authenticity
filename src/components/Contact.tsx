@@ -125,7 +125,6 @@ export default function Contact() {
             ) : (
               <form className="form" onSubmit={onSubmit} noValidate>
                 <div className="field">
-                  <label htmlFor={`${uid}-name`}>Your name</label>
                   <input
                     id={`${uid}-name`}
                     type="text"
@@ -145,12 +144,13 @@ export default function Contact() {
                 </div>
 
                 <div className="field">
-                  <label htmlFor={`${uid}-email`}>Email</label>
                   <input
                     id={`${uid}-email`}
                     type="email"
                     inputMode="email"
                     autoComplete="email"
+                    placeholder="Your Email"
+                    className="brii"
                     value={values.email}
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={errors.email ? `${uid}-email-err` : undefined}
@@ -162,24 +162,6 @@ export default function Contact() {
                     </p>
                   ) : null}
                 </div>
-
-                <fieldset className="field field--chips">
-                  <legend>What do you need?</legend>
-                  <div className="chips">
-                    {PROJECT_TYPES.map((type) => (
-                      <label key={type} className="pill">
-                        <input
-                          type="radio"
-                          name={`${uid}-type`}
-                          value={type}
-                          checked={values.type === type}
-                          onChange={() => set('type', type)}
-                        />
-                        <span>{type}</span>
-                      </label>
-                    ))}
-                  </div>
-                </fieldset>
 
                 <div className="field">
                   <label htmlFor={`${uid}-budget`}>Budget</label>

@@ -10,9 +10,9 @@ import Work from './components/Work'
 import Faq from './components/Faq'
 import Finale from './components/Finale'
 import Loader from './components/Loader'
-import BlobCursor from './components/BlobCursor'
 import { useTheme } from './hooks/useTheme'
 import TextReveal from './components/TextReveal'
+import BlobCursor from './components/BlobCursor'
 
 export default function App() {
   const { theme, toggle } = useTheme()
@@ -20,7 +20,14 @@ export default function App() {
 
   return (
     <>
-      <BlobCursor />
+     <BlobCursor
+      material="chrome"
+      size={50}
+      magnify
+      magnification={1.8}
+      magnifyRadius={0.85}
+      hideCursor
+    />
 
       <div className="brina-website">
         {!showLoader && (

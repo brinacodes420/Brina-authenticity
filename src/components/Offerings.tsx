@@ -5,6 +5,7 @@ import SectionHead from './SectionHead'
 import Reveal from './Reveal'
 import HoloMosaic from './HoloMosaic'
 import { OFFERINGS } from '../data/content'
+import GlassSurface from './GlassSurface'
 
 export default function Offerings() {
   const [active, setActive] = useState(0)
