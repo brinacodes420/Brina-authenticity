@@ -142,7 +142,7 @@ const DEFAULT_ITEMS: FlexCarouselItem[] = [
     title: 'B'
   },
   {
-    src: '/images/r.png',
+    src: '/images/RR.png',
     alt: 'Brina R letter artwork',
     title: 'R'
   },

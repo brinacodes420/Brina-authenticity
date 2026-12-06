@@ -83,37 +83,51 @@ export default function Offerings() {
               aria-label="My Craft"
               onKeyDown={onKeyDown}
             >
-              {OFFERINGS.map((offering, i) => (
-                <button
-                  key={offering.id}
-                  ref={(el) => {
-                    tabs.current[i] = el
-                  }}
-                  type="button"
-                  role="tab"
-                  id={`tab-${offering.id}`}
-                  aria-selected={i === active}
-                  aria-controls={`panel-${offering.id}`}
-                  tabIndex={i === active ? 0 : -1}
-                  className="offer__tab"
-                  onClick={() => setActive(i)}
-                >
-                  <span className="offer__num">0{i + 1}</span>
-                  <span className="offer__name">{offering.title}</span>
-                  <svg
-                    className="offer__arrow"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M5 12h14M13 6l6 6-6 6" />
-                  </svg>
-                </button>
-              ))}
+        {OFFERINGS.map((offering, i) => (
+          <GlassSurface
+            key={offering.id}
+            width="100%"
+            height="auto"
+            borderRadius={18}
+            borderWidth={0.07}
+            brightness={50}
+            opacity={0.93}
+            blur={11}
+            backgroundOpacity={0.025}
+            saturation={1}
+            className="offer__tab-glass"
+          >
+            <button
+              ref={(el) => {
+                tabs.current[i] = el
+              }}
+              type="button"
+              role="tab"
+              id={`tab-${offering.id}`}
+              aria-selected={i === active}
+              aria-controls={`panel-${offering.id}`}
+              tabIndex={i === active ? 0 : -1}
+              className="offer__tab"
+              onClick={() => setActive(i)}
+            >
+              <span className="offer__num">0{i + 1}</span>
+              <span className="offer__name">{offering.title}</span>
+
+              <svg
+                className="offer__arrow"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg>
+            </button>
+          </GlassSurface>
+        ))}
             </div>
           </Reveal>
 

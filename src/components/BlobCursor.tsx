@@ -752,15 +752,15 @@ const BlobCursor = ({
 
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
     const view = { width: 1, height: 1 };
-    const pointer = {
-  x: 0,
-  y: 0,
-  inside: false,
-  down: false,
-  hover: false,
-  seen: false,
-  external: false,
-};
+      const pointer = {
+        x: 0,
+        y: 0,
+        inside: false,
+        down: false,
+        hover: false,
+        seen: false,
+        external: false,
+      };
     const anchor = createBody();
     const core = Array.from({ length: CORE }, (_, i) => ({
       ...createBody(),

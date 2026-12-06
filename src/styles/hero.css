@@ -1153,3 +1153,47 @@
     transition: none !important;
   }
 }
+/* ==========================================================================
+   HERO — REMOVE GLASS WHEN CHARACTER SITS BESIDE THE TEXT
+   ========================================================================== */
+
+@media (min-width: 900px) {
+  .hero__glass {
+    background: transparent !important;
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+
+  /* Remove the GlassSurface decorative reflections */
+  .hero__glass .glass-surface__sheen,
+  .hero__glass .glass-surface__rim {
+    display: none !important;
+    opacity: 0 !important;
+  }
+
+  /* Preserve the text and reveal animations */
+  .hero__glass .glass-surface__content {
+    background: transparent !important;
+  }
+}
+/* DESKTOP — REMOVE THE CHARACTER'S RECTANGULAR CLIP */
+
+@media (min-width: 900px) {
+  .hero__stage {
+    overflow: visible !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+  }
+
+  .hero__stage .stage {
+    overflow: visible;
+  }
+
+  .hero__stage .stage::before {
+    border-radius: 50%;
+  }
+}

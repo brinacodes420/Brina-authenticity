@@ -32,14 +32,13 @@ type Props = {
   titleWeight?: number;
   /** Font weight of the captions. */
   captionWeight?: number;
-  /** The round button that follows the pointer over a panel. Leave it out for none. */
-  cursor?: ReactNode;
   /** Layers inside the screen, under the strip: a background, a heading. */
   children?: ReactNode;
   className?: string;
 };
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
 
 const VERT = `#version 300 es
 in vec2 aPos;
@@ -51,20 +50,25 @@ uniform float uDist;
 uniform float uReveal;
 out vec2 vUv;
 out float vBack;
+
 void main() {
-  // The panel in screen pixels, from the middle of the screen, y down. While it reveals it rises into place.
   vec2 p = uCenter + aPos * uSize + vec2(0.0, (1.0 - uReveal) * uSize.y * 0.22);
-  // A swell in the middle of the screen: a soft bump that each panel swells through as it passes the centre and
-  // flattens out of as it moves on, while the rest of the strip sinks back a little. At uBend 1 the top of the swell
-  // is about 10% bigger and the rest about 92%. uBend follows the speed, so at rest the row is flat.
   float nx = p.x / (uView.x * 0.5);
   float g = exp(-pow(nx / 0.5, 2.0));
   float z = uBend * uDist * (0.2 * g - 0.1);
   float s = uDist / (uDist - z);
-  gl_Position = vec4(p.x * s / (uView.x * 0.5), -p.y * s / (uView.y * 0.5), 0.0, 1.0);
+
+  gl_Position = vec4(
+    p.x * s / (uView.x * 0.5),
+    -p.y * s / (uView.y * 0.5),
+    0.0,
+    1.0
+  );
+
   vUv = aPos + 0.5;
   vBack = clamp(-z / (uDist * 0.2), 0.0, 1.0);
 }`;
+
 
 const FRAG = `#version 300 es
 precision highp float;
@@ -82,12 +86,19 @@ in float vBack;
 out vec4 o;
 
 // The photo, cropped to fill its frame with a little extra room, slid sideways by the parallax.
-vec2 photoUv(vec2 local) {
-  float rect = uImg.z / uImg.w;
-  vec2 fit = rect > uPhotoAspect ? vec2(1.0, uPhotoAspect / rect) : vec2(rect / uPhotoAspect, 1.0);
-  fit /= 1.38;
-  return (local - 0.5) * fit + 0.5 + vec2(uPar * (1.0 - fit.x) * 0.5, 0.0);
-}
+
+  vec2 photoUv(vec2 local) {
+    float rect = uImg.z / uImg.w;
+    vec2 fit = rect > uPhotoAspect
+      ? vec2(1.0, uPhotoAspect / rect)
+      : vec2(rect / uPhotoAspect, 1.0);
+
+    fit /= 1.38;
+
+    return (local - 0.5) * fit + 0.5
+      + vec2(uPar * (1.0 - fit.x) * 0.5, 0.0);
+  }
+
 
 void main() {
   // The reveal wipes the panel in from the bottom up, with a soft edge.
@@ -124,7 +135,19 @@ void main() {
  * into colour; stop, and it eases flat again. The pictures drift inside their frames as they cross the screen, the
  * panels wipe in one after another on load, and a round button follows the pointer over the panels.
  */
-export function ArcGallery({ items, curve = 1, split = 1, parallax = 1, ratio = 1.48, accent = "#9db4ff", ink = "rgba(255,255,255,0.7)", titleWeight = 500, captionWeight = 400, cursor, children, className = "" }: Props) {
+export function ArcGallery({
+  items,
+  curve = 1,
+  split = 1,
+  parallax = 1,
+  ratio = 1.48,
+  accent = "#9db4ff",
+  ink = "rgba(255,255,255,0.7)",
+  titleWeight = 500,
+  captionWeight = 400,
+  children,
+  className = "",
+}: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const settings = useRef({ curve, split, parallax });
@@ -135,7 +158,6 @@ export function ArcGallery({ items, curve = 1, split = 1, parallax = 1, ratio = 
   useEffect(() => {
     const pane = panel.current!;
     const el = canvas.current!;
-    const dot = pane.querySelector<HTMLDivElement>("[data-cursor]");
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const gl = el.getContext("webgl2", { premultipliedAlpha: true, antialias: true });
     if (!gl) return;
@@ -182,12 +204,12 @@ export function ArcGallery({ items, curve = 1, split = 1, parallax = 1, ratio = 
     // Each panel has two textures: its name and caption drawn on a canvas, and the photo itself, so the photo can
     // drift inside its frame while everything bends as one.
     const pictures = items.map((it) => {
-      const img = new Image();
-      img.crossOrigin = "anonymous"; // so WebGL may read pictures from another server that allows it
-      img.decoding = "async";
-      img.src = it.image;
-      return img;
-    });
+    const img = new Image()
+    img.crossOrigin = "anonymous"
+    img.decoding = "async"
+    img.src = it.image
+      return img
+    })
     const textures = items.map(() => gl.createTexture()!);
     const photos = items.map(() => gl.createTexture()!);
     // Set on cleanup, so late image loads from an unmounted run never write into textures that are gone.
@@ -312,7 +334,7 @@ export function ArcGallery({ items, curve = 1, split = 1, parallax = 1, ratio = 
         pos.v += (34 * (goal - pos.x) - 2 * Math.sqrt(34) * 0.95 * pos.v) * h;
         pos.x += pos.v * h;
         // The curve follows the speed on its own spring, so it swells as you scroll and settles when you stop.
-        const target = reduced ? 0 : Math.min(1.4, Math.abs(pos.v) * 0.55) * curve;
+        const target = reduced ? 0 : Math.min(2.0, Math.abs(pos.v) * 0.85) * curve;
         bend.v += (28 * (target - bend.x) - 2 * Math.sqrt(28) * 0.8 * bend.v) * h;
         bend.x += bend.v * h;
       }
@@ -339,7 +361,6 @@ export function ArcGallery({ items, curve = 1, split = 1, parallax = 1, ratio = 
       const cy = H * 0.075;
       hovered = -1;
       hits.length = 0;
-      let cursorMoving = false;
       // Every panel is drawn wherever its place on the loop falls on screen, as often as it fits, so even a short
       // list fills the strip.
       // Measured on the same clock that set `born`: the frame's own timestamp can be a little earlier, which made the
@@ -371,33 +392,12 @@ export function ArcGallery({ items, curve = 1, split = 1, parallax = 1, ratio = 
         if (ptr.inside && !drag.down && Math.abs(ptr.tx - x) < size.w / 2 && ptr.ty > top && ptr.ty < top + size.img) hovered = i;
       }
 
-      // The round button eases after the pointer and grows in over a picture.
-      if (dot) {
-        const k = 1 - Math.exp(-dt * 10);
-        ptr.x += (ptr.tx - ptr.x) * k;
-        ptr.y += (ptr.ty - ptr.y) * k;
-        const onGoal = hovered >= 0 && !reduced ? 1 : 0;
-        if (Math.abs(ptr.tx - ptr.x) + Math.abs(ptr.ty - ptr.y) > 0.3 || Math.abs(onGoal - ptr.on) > 1e-3) cursorMoving = true;
-        ptr.on += (onGoal - ptr.on) * (1 - Math.exp(-dt * 9));
-        dot.style.transform = `translate3d(${(W / 2 + ptr.x).toFixed(1)}px, ${(H / 2 + ptr.y).toFixed(1)}px, 0) translate(-50%, -50%) scale(${ptr.on.toFixed(3)})`;
-        const bounds = pane.getBoundingClientRect();
-
-        window.dispatchEvent(
-          new CustomEvent('blobcursor:target', {
-            detail: {
-              x: bounds.left + W / 2 + ptr.x,
-              y: bounds.top + H / 2 + ptr.y,
-              active: ptr.inside && ptr.on > 0.02,
-            },
-          })
-        );
-      }
       el.style.cursor = hovered >= 0 && items[hovered].href ? "pointer" : "";
 
       // Rest once the reveal is done and the strip, the swell and the cursor have all settled, or when off screen; the
       // wheel, the pointer or a resize wakes it.
       const moving =
-        (Number.isFinite(since) && since < 2) || Math.abs(goal - pos.x) > 1e-4 || Math.abs(pos.v) > 1e-3 || bend.x > 1e-3 || Math.abs(bend.v) > 1e-3 || drag.down || Math.abs(drag.vel) > 1e-3 || cursorMoving;
+        (Number.isFinite(since) && since < 2) || Math.abs(goal - pos.x) > 1e-4 || Math.abs(pos.v) > 1e-3 || bend.x > 1e-3 || Math.abs(bend.v) > 1e-3 || drag.down || Math.abs(drag.vel) > 1e-3 
       if (visible && moving) raf = requestAnimationFrame(frame);
       else running = false;
     };
@@ -510,22 +510,27 @@ export function ArcGallery({ items, curve = 1, split = 1, parallax = 1, ratio = 
       if (href) window.location.assign(href);
     };
     // The wheel or trackpad over the section moves the strip, either way, without end.
-const onWheel = (e: WheelEvent) => {
-  if (reduced) return;
+    // Only horizontal trackpad movement controls the gallery.
+    // Vertical scrolling remains available to move through the page.
+    const onWheel = (e: WheelEvent) => {
+      if (reduced) return;
 
-  // Only use horizontal trackpad movement to control the gallery.
-    // Let normal vertical scrolling move the page.
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) return;
+      // Let normal vertical scrolling pass through.
+      if (Math.abs(e.deltaY) >= Math.abs(e.deltaX)) return;
 
-    e.preventDefault();
+      e.preventDefault();
 
-    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? H : 1;
-    const d = e.deltaX * unit;
+      const unit =
+        e.deltaMode === 1 ? 16 :
+        e.deltaMode === 2 ? H :
+        1;
 
-    drag.vel = 0;
-    drag.off += (d / Math.max(1, size.w + gap)) * 0.9;
-    wake();
-  };
+      drag.vel = 0;
+      drag.off +=
+        (e.deltaX * unit / Math.max(1, size.w + gap)) * 0.9;
+
+      wake();
+    };
     pane.addEventListener("wheel", onWheel, { passive: false });
     pane.addEventListener("pointermove", onMove);
     pane.addEventListener("pointerleave", onLeave);
@@ -534,6 +539,12 @@ const onWheel = (e: WheelEvent) => {
     pane.addEventListener("pointerup", onUp);
     pane.addEventListener("pointercancel", onUp);
     el.addEventListener("click", onClick);
+    
+    window.dispatchEvent(
+  new CustomEvent('blobcursor:target', {
+    detail: { x: 0, y: 0, active: false },
+    })
+  );
     return () => {
       disposed = true;
       pictures.forEach((img, i) => img.removeEventListener("load", loaders[i]));
@@ -566,11 +577,6 @@ const onWheel = (e: WheelEvent) => {
       <div ref={panel} className="relative h-svh touch-pan-y overflow-hidden select-none">
         {children}
         <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden="true" />
-        {cursor && (
-          <div data-cursor aria-hidden="true" className="pointer-events-none absolute top-0 left-0 z-10 will-change-transform" style={{ transform: "scale(0)" }}>
-            {cursor}
-          </div>
-        )}
         <ul className="sr-only">
           {items.map((it, i) => (
             <li key={i}>{it.href ? <a href={it.href}>{`${it.title}. ${it.caption ?? ""}`}</a> : `${it.title}. ${it.caption ?? ""}`}</li>
