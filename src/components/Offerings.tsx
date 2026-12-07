@@ -88,11 +88,11 @@ export default function Offerings() {
             key={offering.id}
             width="100%"
             height="auto"
-            borderRadius={18}
-            borderWidth={0.07}
+            borderRadius={40}
+            borderWidth={0}
             brightness={50}
             opacity={0.93}
-            blur={11}
+            blur={10}
             backgroundOpacity={0.025}
             saturation={1}
             className="offer__tab-glass"

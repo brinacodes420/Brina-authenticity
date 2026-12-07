@@ -89,6 +89,7 @@
   gap: 28px;
   margin-top: clamp(36px, 6vw, 72px);
 }
+
 @media (min-width: 960px) {
   .offer {
     grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
@@ -97,6 +98,8 @@
   }
 }
 
+/* OFFERING TABS */
+
 .offer__tabs {
   display: flex;
   gap: 8px;
@@ -104,10 +107,21 @@
   padding-bottom: 6px;
   scrollbar-width: none;
 }
-.offer__tabs::-webkit-scrollbar { display: none; }
-@media (min-width: 960px) {
-  .offer__tabs { flex-direction: column; gap: 0; overflow: visible; border-top: 1px solid var(--line); }
+
+.offer__tabs::-webkit-scrollbar {
+  display: none;
 }
+
+@media (min-width: 960px) {
+  .offer__tabs {
+    flex-direction: column;
+    gap: 0;
+    overflow: visible;
+    border-top: 1px solid var(--line);
+  }
+}
+
+/* Individual GlassSurface buttons */
 
 .offer__tab {
   display: flex;
@@ -115,37 +129,69 @@
   gap: 14px;
   flex: none;
   padding: 14px 20px;
-  border: 1px solid var(--line);
+
+  border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.112);
-  backdrop-filter: blur(99px);
+
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+
   color: var(--fg-soft);
   font: 500 1rem var(--font-body);
   text-align: left;
   cursor: pointer;
-  transition: background-color 0.3s var(--ease), color 0.3s, border-color 0.3s, padding 0.3s var(--ease);
+
+  transition:
+    color 0.3s,
+    padding 0.3s var(--ease);
 }
-.offer__tab:hover { color: var(--fg);  }
+
+.offer__tab:hover {
+  color: var(--fg);
+}
+
 .offer__tab[aria-selected='true'] {
   color: var(--fg);
-  background:rgba(16, 50, 50, 0.205);
-  backdrop-filter: blur(90px);
-  border-color: var(--accent);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
+
 .offer__num {
   font: 700 0.72rem var(--font-brand);
   letter-spacing: 0.12em;
   color: var(--accent);
 }
-.offer__arrow { display: none; }
+
+.offer__name {
+  flex: 1;
+}
+
+/* Arrow */
+
+.offer__arrow {
+  display: none;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateX(-8px);
+  transition:
+    opacity 0.3s,
+    transform 0.3s var(--ease);
+}
 
 @media (min-width: 960px) {
   .offer__tab {
     width: 100%;
     padding: 22px 6px;
-    border: 0;
-    border-bottom: 1px solid var(--line);
     border-radius: 0;
+    border-bottom: 1px solid var(--line);
+
     background: transparent !important;
     font-family: var(--font-display);
     font-variation-settings: 'opsz' 96, 'SOFT' 100;
@@ -153,41 +199,63 @@
     font-size: clamp(1.5rem, 2.2vw, 2rem);
     letter-spacing: -0.02em;
   }
-  .offer__tab[aria-selected='true'] { padding-left: 18px; }
-  .offer__name { flex: 1; }
+
+  .offer__tab[aria-selected='true'] {
+    padding-left: 6px;
+    border-bottom-color: var(--line);
+  }
+
   .offer__arrow {
     display: block;
-    width: 20px;
-    height: 20px;
-    opacity: 0;
-    transform: translateX(-8px);
-    color: var(--accent);
-    transition: opacity 0.3s, transform 0.3s var(--ease);
   }
-  .offer__tab[aria-selected='true'] .offer__arrow { opacity: 1; transform: none; }
+
+  .offer__tab[aria-selected='true'] .offer__arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
+
+/* CONTENT PANEL */
 
 .offer__panel {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 28px;
   padding: clamp(24px, 4vw, 44px);
-  border: 1px solid var(--line);
+
+  border: 1px solid rgba(240, 255, 255, 0.228);
   border-radius: var(--radius);
+
   background: transparent;
   backdrop-filter: blur(3.5px);
-  border: 1px solid rgba(240, 255, 255, 0.228);
+  -webkit-backdrop-filter: blur(3.5px);
+
   box-shadow: 0 24px 60px var(--shadow-soft);
+
   animation: panel-in 0.6s var(--ease) both;
   transition: background-color var(--theme-time) var(--ease);
 }
+
 @media (min-width: 760px) {
-  .offer__panel { grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr); align-items: center; }
+  .offer__panel {
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+    align-items: center;
+  }
 }
+
 @keyframes panel-in {
-  from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
+
+/* TEXT */
 
 .offer__kicker {
   margin: 0 0 12px;
@@ -195,7 +263,12 @@
   font-variation-settings: 'opsz' 96, 'SOFT' 100;
   letter-spacing: -0.02em;
 }
-.offer__summary { margin: 0 0 20px; color: var(--fg-soft); }
+
+.offer__summary {
+  margin: 0 0 20px;
+  color: var(--fg-soft);
+}
+
 .offer__list {
   display: grid;
   gap: 10px;
@@ -203,11 +276,13 @@
   padding: 0;
   list-style: none;
 }
+
 .offer__list li {
   position: relative;
   padding-left: 26px;
   font-weight: 500;
 }
+
 .offer__list li::before {
   content: '';
   position: absolute;
@@ -216,8 +291,14 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #b8ffe3, var(--emerald) 60%, var(--emerald-deep));
+  background: radial-gradient(
+    circle at 32% 28%,
+    #b8ffe3,
+    var(--emerald) 60%,
+    var(--emerald-deep)
+  );
 }
+
 .offer__foot {
   display: flex;
   flex-wrap: wrap;
@@ -225,19 +306,46 @@
   gap: 16px 24px;
 }
 
+/* ARTWORK */
+
 .offer__art {
   position: relative;
   min-height: 280px;
   border-radius: 22px;
   overflow: hidden;
+
   background:
     radial-gradient(70% 70% at 30% 20%, var(--accent-soft), transparent 70%),
     var(--surface-2);
 }
-.offer__bead { animation: bob 8s ease-in-out infinite alternate; }
-.offer__bead--main { width: 58%; aspect-ratio: 1; left: 18%; top: 14%; }
-.offer__bead--side { width: 24%; aspect-ratio: 1; right: 10%; bottom: 14%; animation-delay: -3s; }
-.offer__bead--dot { width: 9%; aspect-ratio: 1; left: 10%; bottom: 18%; animation-delay: -5s; }
+
+.offer__bead {
+  animation: bob 8s ease-in-out infinite alternate;
+}
+
+.offer__bead--main {
+  width: 58%;
+  aspect-ratio: 1;
+  left: 18%;
+  top: 14%;
+}
+
+.offer__bead--side {
+  width: 24%;
+  aspect-ratio: 1;
+  right: 10%;
+  bottom: 14%;
+  animation-delay: -3s;
+}
+
+.offer__bead--dot {
+  width: 9%;
+  aspect-ratio: 1;
+  left: 10%;
+  bottom: 18%;
+  animation-delay: -5s;
+}
+
 .offer__ring {
   position: absolute;
   left: 8%;
