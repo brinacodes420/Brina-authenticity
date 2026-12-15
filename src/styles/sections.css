@@ -96,6 +96,7 @@
     gap: clamp(32px, 5vw, 72px);
     align-items: start;
   }
+  
 }
 
 /* OFFERING TABS */
@@ -118,6 +119,42 @@
     gap: 0;
     overflow: visible;
     border-top: 1px solid var(--line);
+  }
+}
+
+/* MOBILE — horizontal scrolling offering tabs */
+@media (max-width: 899px) {
+  .offer__tabs {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 10px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-bottom: 8px;
+    scrollbar-width: none;
+  }
+
+  .offer__tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .offer__tab-glass {
+    flex: 0 0 220px;
+    min-width: 0;
+  }
+
+  .offer__tab {
+    width: 100%;
+    min-width: 0;
+    padding: 14px 16px;
+    gap: 10px;
+    white-space: nowrap;
+  }
+
+  .offer__name {
+    font-size: clamp(0.8rem, 3.5vw, 0.95rem);
+    white-space: nowrap;
   }
 }
 

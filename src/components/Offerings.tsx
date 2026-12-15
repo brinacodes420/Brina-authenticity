@@ -126,7 +126,7 @@ export default function Offerings() {
                 <path d="M5 12h14M13 6l6 6-6 6" />
               </svg>
             </button>
-          </GlassSurface>
+          </GlassSurface> 
         ))}
             </div>
           </Reveal>
