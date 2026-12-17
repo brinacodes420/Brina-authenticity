@@ -137,7 +137,7 @@ const DEFAULT_ITEMS: FlexCarouselItem[] = [
     title: 'Iridescence'
   },
   {
-     src: '/images/b.png',
+     src: '/images/b walk.png',
     alt: 'Brina B letter artwork',
     title: 'B'
   },
@@ -148,29 +148,31 @@ const DEFAULT_ITEMS: FlexCarouselItem[] = [
   },
 
   {
-    src: '/images/i.png',
+    src: '/images/i floating.png',
     alt: 'Brina I letter artwork',
     title: 'I'
   },
 
    {
-    src: '/images/nnn.jpg',
+    src: '/images/n blur.png',
     alt: 'Brina N letter artwork',
     title: 'N'
    },
 
   {
-    src: '/images/a.png',
+    src: '/images/a ripples.png',
     alt: 'Brina A letter artwork',
     title: 'A'
   },
 
   {
-    src: photo('photo-1786835568925-20cd20007ed0'),
+    src: '/images/vivid2.jpg',
     alt: 'Three swirling shapes in white, gold and silver on grey',
-    title: 'Three Forms'
+    title: 'canopy'
   },
-  { src: photo('photo-1770249196550-ff6c641165cb'), alt: 'A chrome humanoid sculpture', title: 'Automaton' },
+  { src: '/images/vivid7.jpg', 
+    alt: 'A chrome humanoid sculpture', 
+    title: 'Automaton' },
   {
     src: photo('photo-1787181875088-087d612262a7'),
     alt: 'A black textured sculpture with an opening at its center',
