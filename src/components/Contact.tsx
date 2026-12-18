@@ -79,24 +79,22 @@ export default function Contact() {
           <Reveal>
             <p className="eyebrow">
               <span className="eyebrow__dot" aria-hidden="true" />
-              Start a project
+              Let's create something worth keeping
             </p>
             <h2 className="contact__title" id="contact-title">
-              Let&rsquo;s make something <em>worth keeping.</em>
+              Ideas deserve to become <em>something real.</em>
             </h2>
             <p className="head__lead">
-              Tell us what you&rsquo;re building. We take on a small number of projects at a time, so each gets our full attention.
+                Have an idea, a vision, or a problem worth solving? Let's give it
+                shape, purpose, and a digital home.
             </p>
           </Reveal>
 
           <Reveal delay={100} className="contact__direct">
             <a className="contact__mail" href="mailto:hello@brina.studio">
               hello@brina.studio
+              <span aria-hidden="true"> ↗</span>
             </a>
-            <span className="status">
-              <i aria-hidden="true" />
-              Booking new projects
-            </span>
           </Reveal>
 
           <div className="contact__char" aria-hidden="false">

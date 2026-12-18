@@ -150,6 +150,8 @@ export default function Approach() {
                   className="approach__image"
                   loading="lazy"
                 />
+                
+                
 
                 <div className="approach__visual-overlay">
                   <span className="approach__visual-number">
