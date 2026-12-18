@@ -4,6 +4,8 @@ import SectionHead from './SectionHead'
 import Reveal from './Reveal'
 import { STEPS } from '../data/content'
 import { clamp, prefersReducedMotion } from '../lib/api'
+import { VerticalImageStack } from './VerticalImage'
+
 
 const STAGE_VISUALS = [
   {
@@ -32,7 +34,6 @@ export default function Approach() {
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLOListElement>(null)
 
-  const activeStep = STEPS[active] ?? STEPS[0]
   const activeVisual = STAGE_VISUALS[active] ?? STAGE_VISUALS[0]
 
   // Synchronise the active stage with the scrolling timeline.
@@ -142,27 +143,9 @@ export default function Approach() {
               aria-live="polite"
               aria-atomic="true"
             >
-              <div className="approach__visual-frame">
-                <img
-                  key={activeVisual.image}
-                  src={activeVisual.image}
-                  alt={activeVisual.alt}
-                  className="approach__image"
-                  loading="lazy"
-                />
-                
-                
-
-                <div className="approach__visual-overlay">
-                  <span className="approach__visual-number">
-                    {activeStep.number}
-                  </span>
-
-                  <span className="approach__visual-label">
-                    {activeStep.title}
-                  </span>
-                </div>
-              </div>
+<div className="approach__visual-frame approach__visual-frame--carousel">
+  <VerticalImageStack />
+</div>
 
               <p className="approach__caption" key={active}>
                 {activeVisual.caption}
