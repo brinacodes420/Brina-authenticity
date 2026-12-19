@@ -1,6 +1,5 @@
 
 import { useState } from 'react'
-import SectionHead from './SectionHead'
 import Reveal from './Reveal'
 import PatternWaves from './PatternWaves'
 import { FAQS } from '../data/content'
@@ -24,17 +23,18 @@ export default function Faq() {
 
       <div className="wrap faq__grid">
         <div className="faq__intro">
-          <SectionHead
-            eyebrow="Good to know"
-            id="faq-title"
-            title={
-              <>
-                Questions, <em>answered</em>
-              </>
-            }
-          >
-            Anything else? Write to us and a real person will reply within two working days.
-          </SectionHead>
+        <h2
+          id="faq-title"
+          className="mx-auto text-6xl font-medium leading-tight md:text-9xl"
+          style={{ color: '#f5f1e9' }}
+        >
+          𝔾𝕠𝕠𝕕 𝕋𝕠 <em>𝕂𝕟𝕠𝕨.</em>
+        </h2>
+
+        <p className="faq__description">
+          Questions, <em>answered.</em>
+          Anything else? Write to us and a real person will reply within two working days.
+        </p>
 
           <Reveal delay={120}>
             <a href="#contact" className="link-arrow">

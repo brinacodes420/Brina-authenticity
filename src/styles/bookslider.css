@@ -1,0 +1,321 @@
+
+/* ---- Brina Flipbook: original demo-inspired card design -------------- */
+
+.brina-flipbook {
+  position: relative;
+  width: 100%;
+  max-width: 370px;
+  margin-inline: auto;
+  padding: 12px;
+  box-sizing: border-box;
+  background: #111820;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+}
+
+.brina-flipbook__book {
+  margin-inline: auto;
+}
+
+.brina-flipbook .page {
+  background: #fff;
+  border-radius: 7px;
+  overflow: hidden;
+}
+
+.brina-flipbook__page img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+.brina-flipbook .page-content {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #fff;
+  color: #263847;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ---- Cover ---------------------------------------------------------- */
+
+.brina-book-cover {
+  padding: 28px;
+  justify-content: space-between;
+  text-align: left;
+}
+
+.brina-book-cover__art {
+  position: relative;
+  height: 235px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(25, 139, 95, 0.12),
+      transparent 65%
+    );
+}
+
+.brina-cover-mark {
+  position: relative;
+  z-index: 2;
+  font-size: 120px;
+  font-weight: 500;
+  letter-spacing: -0.12em;
+  color: #176b4a;
+  font-family: Georgia, serif;
+  transform: translateX(-7px);
+}
+
+.brina-cover-orbit {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(23, 107, 74, 0.18);
+}
+
+.brina-cover-orbit--one {
+  width: 210px;
+  height: 210px;
+}
+
+.brina-cover-orbit--two {
+  width: 150px;
+  height: 150px;
+  border-color: rgba(23, 107, 74, 0.32);
+}
+
+.brina-book-cover__info {
+  padding-bottom: 12px;
+}
+
+.brina-book-label {
+  margin: 0 0 16px;
+  color: #176b4a;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+}
+
+.brina-book-cover h2 {
+  margin: 0;
+  font-size: 31px;
+  line-height: 1.16;
+  letter-spacing: -0.045em;
+  font-weight: 500;
+  color: #263847;
+}
+
+.brina-book-cover h2 em {
+  font-family: Georgia, serif;
+  font-weight: 400;
+}
+
+.brina-book-cover__subtitle {
+  margin: 16px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #69757c;
+}
+
+.brina-book-cover__hint {
+  display: block;
+  margin-top: 22px;
+  font-size: 11px;
+  color: #176b4a;
+}
+
+/* ---- Inner pages ----------------------------------------------------- */
+
+.brina-book-page {
+  padding: 24px;
+  justify-content: flex-start;
+}
+
+.brina-book-art {
+  position: relative;
+  width: 100%;
+  height: 215px;
+  flex-shrink: 0;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #edf2eb;
+  box-sizing: border-box;
+}
+
+.brina-book-art__shape {
+  position: absolute;
+  border-radius: 50%;
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.brina-book-art__number {
+  position: relative;
+  z-index: 1;
+  font-family: Georgia, serif;
+  font-size: 130px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.1em;
+  color: rgba(23, 107, 74, 0.12);
+}
+
+.brina-book-art__shape {
+  position: absolute;
+  border-radius: 50%;
+}
+
+.brina-book-art__shape--one {
+  width: 150px;
+  height: 150px;
+  background: linear-gradient(145deg, #176b4a, #70a987);
+  transform: translate(-45px, -20px);
+}
+
+.brina-book-art__shape--two {
+  width: 100px;
+  height: 100px;
+  background: linear-gradient(145deg, #d7e4c6, #9dbb8d);
+  transform: translate(55px, 35px);
+  mix-blend-mode: multiply;
+}
+
+.brina-book-art__shape--three {
+  width: 45px;
+  height: 45px;
+  background: #38251f;
+  transform: translate(65px, -65px);
+}
+
+/* Distinct abstract artwork for each stage */
+
+.brina-book-art--design {
+  background: #f0e9e1;
+}
+
+.brina-book-art--design .brina-book-art__shape--one {
+  border-radius: 10px;
+  transform: rotate(-12deg) translate(-25px, -10px);
+  background: #3a2923;
+}
+
+.brina-book-art--design .brina-book-art__shape--two {
+  border-radius: 10px;
+  transform: rotate(12deg) translate(55px, 35px);
+  background: #a9c9a5;
+}
+
+.brina-book-art--development {
+  background: #e9efec;
+}
+
+.brina-book-art--development .brina-book-art__shape--one {
+  width: 130px;
+  height: 130px;
+  background: linear-gradient(135deg, #123c2b, #35a578);
+  transform: rotate(45deg) translate(-20px, -10px);
+  border-radius: 25px;
+}
+
+.brina-book-art--development .brina-book-art__shape--two {
+  width: 75px;
+  height: 75px;
+  background: #d8e9c9;
+  transform: translate(55px, 30px);
+}
+
+.brina-book-art--launch {
+  background: #f1e8e2;
+}
+
+.brina-book-art--launch .brina-book-art__shape--one {
+  background: linear-gradient(145deg, #3b241d, #774c3b);
+  transform: translate(-35px, -25px);
+}
+
+.brina-book-art--launch .brina-book-art__shape--two {
+  background: #a9d6ae;
+  transform: translate(45px, 35px);
+}
+
+/* ---- Text content ---------------------------------------------------- */
+
+.brina-book-info {
+  padding-top: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.brina-book-info .brina-book-label {
+  margin-bottom: 12px;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+
+.brina-book-info .brina-book-label span {
+  color: #9a9f9c;
+}
+
+.brina-book-title {
+  margin: 0 0 16px;
+  color: #263847;
+  font-size: 25px;
+  line-height: 1.15;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+}
+
+.brina-book-description {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.75;
+  color: #5f6d73;
+}
+
+.brina-book-footer {
+  margin-top: auto;
+  padding-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #9a9f9c;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+/* ---- Back cover ------------------------------------------------------ */
+
+.brina-book-cover--back {
+  justify-content: center;
+  background:
+    radial-gradient(
+      circle at 50% 30%,
+      rgba(23, 107, 74, 0.08),
+      transparent 65%
+    ),
+    #fff;
+}
+
+.brina-book-cover--back .brina-book-cover__art {
+  height: 200px;
+}
+
+/* ---- Responsive ------------------------------------------------------ */
+
+@media (max-width: 600px) {
+  .brina-flipbook {
+    max-width: 100%;
+    padding: 8px;
+  }
+}

@@ -1,40 +1,13 @@
 
 import { useEffect, useRef, useState } from 'react'
-import SectionHead from './SectionHead'
 import Reveal from './Reveal'
 import { STEPS } from '../data/content'
 import { clamp, prefersReducedMotion } from '../lib/api'
-import { VerticalImageStack } from './VerticalImage'
-
-
-const STAGE_VISUALS = [
-  {
-    image: '/images/approach-discovery.jpg',
-    alt: 'Research, planning and product strategy',
-    caption: 'Understanding the idea before shaping the solution.',
-  },
-  {
-    image: '/images/approach-design.jpg',
-    alt: 'Digital product interface and prototype design',
-    caption: 'Giving the idea its structure and visual identity.',
-  },
-  {
-    image: '/images/approach-development.jpg',
-    alt: 'Digital product development and testing',
-    caption: 'Building, testing and refining the experience.',
-  },
-  {
-    image: '/images/approach-launch.jpg',
-    alt: 'A completed digital product ready to launch',
-    caption: 'Preparing the product for the world.',
-  },
-]
+import BookSlider from './BookSlider'
 
 export default function Approach() {
   const [active, setActive] = useState(0)
   const listRef = useRef<HTMLOListElement>(null)
-
-  const activeVisual = STAGE_VISUALS[active] ?? STAGE_VISUALS[0]
 
   // Synchronise the active stage with the scrolling timeline.
   useEffect(() => {
@@ -120,63 +93,60 @@ export default function Approach() {
       data-tone="pistachio"
       aria-labelledby="approach-title"
     >
-      <div className="wrap approach__grid">
+      <div className="wrap">
 
-        {/* LEFT: Brina introduction and changing stage visual */}
-        <div className="approach__intro">
-          <div className="approach__sticky">
-            <SectionHead
-              eyebrow="Our approach"
-              id="approach-title"
-              title={
-                <>
-                  From concept to <em>creation.</em>
-                </>
-              }
-            >
-              Curiosity drives the ideas. Intention shapes the details.
-              Authenticity makes them Brina.
-            </SectionHead>
+        {/* TOP: Section heading alone */}
+        <div className="approach__heading">
+          <h2
+            id="approach-title"
+            className="mx-auto text-6xl font-medium leading-tight md:text-9xl"
+            style={{ color: '#f5f1e9' }}
+          >
+            𝕆𝕦𝕣 <em>𝔸𝕡𝕡𝕣𝕠𝕒𝕔𝕙.</em>
+          </h2>
+        </div>
 
-            <div
-              className="approach__visual"
-              aria-live="polite"
-              aria-atomic="true"
-            >
-<div className="approach__visual-frame approach__visual-frame--carousel">
-  <VerticalImageStack />
-</div>
+        {/* BELOW: Flipbook and timeline */}
+        <div className="approach__grid">
 
-              <p className="approach__caption" key={active}>
-                {activeVisual.caption}
+          {/* LEFT: Flipbook with description underneath */}
+          <div className="approach__intro">
+            <div className="approach__sticky">
+              <div className="approach__visual approach__visual--book">
+                <BookSlider />
+              </div>
+
+              <p className="approach__description">
+                Curiosity drives the ideas. Intention shapes the details.
+                Authenticity makes them Brina.
               </p>
             </div>
           </div>
+
+          {/* RIGHT: Four stages of the Brina process */}
+          <ol className="steps" ref={listRef}>
+            {STEPS.map((step, i) => (
+              <li
+                key={step.number}
+                className="step"
+                data-step={i}
+                data-active={i <= active}
+                aria-current={i === active ? 'step' : undefined}
+              >
+                <Reveal>
+                  <span className="step__num">{step.number}</span>
+
+                  <div className="step__body">
+                    <p className="step__kicker">{step.kicker}</p>
+                    <h3 className="step__title">{step.title}</h3>
+                    <p className="step__text">{step.body}</p>
+                  </div>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
+
         </div>
-
-        {/* RIGHT: Four stages of the Brina process */}
-        <ol className="steps" ref={listRef}>
-          {STEPS.map((step, i) => (
-            <li
-              key={step.number}
-              className="step"
-              data-step={i}
-              data-active={i <= active}
-              aria-current={i === active ? 'step' : undefined}
-            >
-              <Reveal>
-                <span className="step__num">{step.number}</span>
-
-                <div className="step__body">
-                  <p className="step__kicker">{step.kicker}</p>
-                  <h3 className="step__title">{step.title}</h3>
-                  <p className="step__text">{step.body}</p>
-                </div>
-              </Reveal>
-            </li>
-          ))}
-        </ol>
-
       </div>
     </section>
   )

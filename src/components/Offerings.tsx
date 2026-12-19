@@ -1,7 +1,6 @@
 
 import { useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
-import SectionHead from './SectionHead'
 import Reveal from './Reveal'
 import HoloMosaic from './HoloMosaic'
 import { OFFERINGS } from '../data/content'
@@ -62,18 +61,20 @@ export default function Offerings() {
         flipOnClick={false}
       />
 
-      <div className="wrap">
-       <SectionHead
-        eyebrow="My Craft"
-        id="offerings-title"
-        title={
-          <>
-            Where ideas meet <em>intention.</em>
-          </>
-        }
-      >
-        A collection of disciplines I bring together to turn thoughtful ideas into meaningful digital experiences.
-      </SectionHead>
+<div className="wrap">
+  <h2
+    id="offerings-title"
+    className="mx-auto text-6xl font-medium leading-tight md:text-9xl"
+    style={{ color: '#f5f1e9' }}
+  >
+    𝕄𝕪 <em>ℂ𝕣𝕒𝕗𝕥.</em>
+  </h2>
+
+  <p className="offerings__description">
+    Where ideas meet <em>intention.</em>
+    A collection of disciplines I bring together to turn thoughtful ideas
+    into meaningful digital experiences.
+  </p>
 
         <div className="offer" id="features">
           <Reveal className="offer__tabs-wrap">

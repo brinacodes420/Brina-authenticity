@@ -412,6 +412,53 @@
   .approach__intro { position: sticky; top: calc(var(--nav-h) + 24px); }
 }
 
+/* Brina approach flipbook integration */
+.approach__visual--book {
+  position: relative;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: clamp(28px, 4vw, 48px);
+  overflow: visible;
+}
+
+.approach__visual--book .approach-book__wrapper {
+  width: 100%;
+  max-width: 340px;
+  margin-inline: auto;
+}
+
+/* Prevent legacy image-frame styling from affecting the book */
+.approach__visual-frame--carousel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.approach__visual--book {
+  display: flex;
+  position: relative;
+  width: 100%;
+  min-height: 460px;
+  justify-content: center;
+  align-items: center;
+  margin-top: 32px;
+  overflow: visible;
+  opacity: 1;
+  visibility: visible;
+  z-index: 2;
+}
+
+.approach__visual--book .approach-book__wrapper {
+  width: 100%;
+  max-width: 340px;
+  min-height: 440px;
+  margin-inline: auto;
+}
+
+
+
 .steps {
   --progress: 0;
   position: relative;
@@ -478,6 +525,40 @@
 }
 .step[data-active='true'] .step__title { opacity: 1; }
 .step__text { margin: 0; max-width: 34rem; color: var(--fg-soft); }
+
+/* Mobile: show heading and flipbook only */
+@media (max-width: 599px) {
+  .approach .steps {
+    display: none;
+  }
+
+  .approach .approach__description {
+    display: none;
+  }
+
+  .approach__grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .approach__intro {
+    position: static;
+  }
+
+  .approach__sticky {
+    position: static;
+  }
+
+  .approach__visual--book {
+    margin-top: 20px;
+    min-height: auto;
+  }
+
+  .approach__visual--book .approach-book__wrapper {
+    max-width: 340px;
+    min-height: auto;
+  }
+}
 
 /* ==========================================================================
    Work
