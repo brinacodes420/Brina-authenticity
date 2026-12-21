@@ -1,0 +1,78 @@
+
+.scroll-stack {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+}
+
+.scroll-stack--contained {
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.scroll-stack__inner {
+  position: relative;
+  padding-inline: clamp(1rem, 6%, 5rem);
+}
+
+.scroll-stack__slot {
+  position: sticky;
+  width: 100%;
+}
+
+/* Transparent structural wrapper */
+.scroll-stack-card {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 20rem;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border-radius: 28px;
+
+  background: transparent;
+  color: #f5f1e9;
+
+  border: none;
+  outline: none;
+  box-shadow: none;
+
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+/* Remove the original dark overlay */
+.scroll-stack-card__shade {
+  display: none;
+}
+
+/* Preserve the inner glass card */
+.scroll-stack-card .glass-surface {
+  position: relative;
+  width: 100%;
+  border-radius: 28px;
+}
+
+/* Preserve ScrollStack's text visibility logic */
+.scroll-stack-card .glass-surface__content {
+  position: relative;
+  z-index: 2;
+  opacity: var(--scroll-stack-content-opacity, 1);
+  transition: opacity 180ms ease;
+}
+
+/* Prevent horizontal overflow */
+.scroll-stack,
+.scroll-stack__inner {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-stack-card .glass-surface__content {
+    transition: none;
+  }
+}

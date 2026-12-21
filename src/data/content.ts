@@ -104,8 +104,8 @@ export interface Step {
   kicker: string
   body: string
 }
-
 export const STEPS: Step[] = [
+
   {
     number: '01',
     kicker: 'STAGE ONE',
@@ -211,8 +211,8 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    id: 'halo',
     title: 'Halo Health',
+    id: 'halo',
     client: 'Clinic booking platform',
     category: 'Product',
     year: '2025',

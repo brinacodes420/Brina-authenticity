@@ -6,11 +6,12 @@
   width: 100%;
   max-width: 370px;
   margin-inline: auto;
-  padding: 12px;
-  box-sizing: border-box;
-  background: #111820;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
+  padding: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
 }
 
 .brina-flipbook__book {

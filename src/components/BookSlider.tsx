@@ -1,4 +1,5 @@
 
+import { useEffect, useRef } from "react";
 import HTMLFlipBook from "react-pageflip";
 import "../styles/bookslider.css";
 
@@ -41,12 +42,36 @@ const stages = [
   },
 ];
 
-function BookSlider() {
+type BookSliderProps = {
+  activeIndex: number;
+};
+
+function BookSlider({ activeIndex }: BookSliderProps) {
+  const bookRef = useRef<any>(null);
+
+useEffect(() => {
+  const pageFlip = bookRef.current?.pageFlip();
+
+  if (!pageFlip) return;
+
+  const targetPage = activeIndex + 1;
+  const currentPage = pageFlip.getCurrentPageIndex();
+
+  if (targetPage === currentPage) return;
+
+  if (targetPage > currentPage) {
+    pageFlip.flipNext();
+  } else {
+    pageFlip.flipPrev();
+  }
+}, [activeIndex]);
+
   return (
     <div className="brina-flipbook">
       <HTMLFlipBook
-        width={370}
-        height={500}
+        ref={bookRef}
+        width={520}
+        height={700}
         size="stretch"
         minWidth={260}
         maxWidth={370}

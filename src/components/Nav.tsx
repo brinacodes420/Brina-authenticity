@@ -153,6 +153,19 @@ export default function Nav({ theme, onToggleTheme }: Props) {
               {link.label}
             </a>
           ))}
+      {/*   
+      <STEPS  />
+      <div>who are you {STEPS.number}</div>
+       <div>who are you {STEPS.kicker}</div>
+
+
+      { 
+        <div>
+        <p>whow old are you {.number}</p>
+        <p>whow old are you {.kicker}</p>
+        </div>
+      }
+          */}
 
       <a
         href="#contact"
