@@ -1197,9 +1197,18 @@
     border-radius: 50%;
   }
 }
+/* ==========================================================================
+   BRINA — SCROLL MEDIA HERO OVERRIDE
+   ========================================================================== */
 
-.hero__marquee {
-  font-size: clamp(3rem, 5vw, 4.5rem);
-  letter-spacing: 0.08em;
-  font-weight: 600;
+.hero.hero--media-expansion {
+  display: block;
+  width: 100%;
+  min-height: 0;
+  height: auto;
+  padding: 0;
+  overflow: visible;
+  isolation: auto;
+  align-items: initial;
 }
+

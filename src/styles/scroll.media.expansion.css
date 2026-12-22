@@ -1,6 +1,6 @@
 
 /* =========================================
-   SCROLL MEDIA EXPANSION — FULLSCREEN HERO
+   BRINA — SCROLL MEDIA EXPANSION
 ========================================= */
 
 .scroll-expansion {
@@ -11,14 +11,14 @@
   max-width: 100vw;
   margin-left: calc(50% - 50vw);
 
-  min-height: 100svh;
-  padding: 0;
+  height: 200svh;
+  min-height: 200svh;
 
   overflow: visible;
-
   box-sizing: border-box;
-  background: #382219;
+
   color: #f5f1e9;
+  background: transparent;
 }
 
 .scroll-expansion *,
@@ -28,7 +28,7 @@
 }
 
 /* =========================================
-   FULL VIEWPORT HERO
+   STICKY HERO
 ========================================= */
 
 .scroll-expansion__hero {
@@ -41,27 +41,24 @@
 
   overflow: hidden;
   isolation: isolate;
+  z-index: 1;
 }
 
 /* =========================================
-   BACKGROUND
+   SCENIC BACKGROUND
 ========================================= */
 
 .scroll-expansion__background {
   position: absolute;
   inset: 0;
+  z-index: 0;
 
-  width: 100%;
-  height: 100%;
-
-  z-index: -1;
   overflow: hidden;
   pointer-events: none;
 }
 
 .scroll-expansion__background img {
   display: block;
-
   width: 100%;
   height: 100%;
 
@@ -81,19 +78,15 @@
 }
 
 /* =========================================
-   EXPANDING MEDIA FRAME
+   EXPANDING MEDIA
 ========================================= */
 
 .scroll-expansion__media {
   position: absolute;
-
-  left: 50%;
   top: 50%;
+  left: 50%;
 
   transform: translate(-50%, -50%);
-
-  width: min(54vw, 680px);
-  height: 70svh;
 
   max-width: 100%;
   max-height: 100%;
@@ -104,13 +97,10 @@
   border-radius: 24px;
   background: #18241d;
 
-  box-shadow:
-    0 24px 80px rgba(0, 0, 0, 0.30);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.30);
 
-  will-change: width, height, border-radius;
+  will-change: width, height;
 }
-
-/* Media fills the frame */
 
 .scroll-expansion__media video,
 .scroll-expansion__media iframe,
@@ -119,7 +109,6 @@
   inset: 0;
 
   display: block;
-
   width: 100%;
   height: 100%;
 
@@ -131,17 +120,15 @@
 }
 
 /* =========================================
-   MEDIA OVERLAY
+   MEDIA SHADE
 ========================================= */
 
 .scroll-expansion__media-shade {
   position: absolute;
   inset: 0;
-
   z-index: 1;
 
   background: rgba(0, 0, 0, 0.25);
-
   pointer-events: none;
 }
 
@@ -152,21 +139,17 @@
 .scroll-expansion__title {
   position: absolute;
   inset: 0;
-
   z-index: 2;
 
   display: flex;
   flex-direction: column;
-
   align-items: center;
   justify-content: center;
 
   gap: 12px;
-
   padding: 24px;
 
   text-align: center;
-
   color: #d9e8ff;
 
   pointer-events: none;
@@ -186,7 +169,6 @@
   letter-spacing: -0.035em;
 
   white-space: nowrap;
-
   will-change: transform;
 }
 
@@ -195,12 +177,11 @@
 }
 
 /* =========================================
-   MEDIA LABELS
+   LABELS
 ========================================= */
 
 .scroll-expansion__labels {
   position: absolute;
-
   bottom: 24px;
   left: 0;
   right: 0;
@@ -209,7 +190,6 @@
 
   display: flex;
   flex-direction: column;
-
   align-items: center;
   gap: 8px;
 
@@ -223,23 +203,20 @@
 
 .scroll-expansion__labels p {
   margin: 0;
-
   font-size: 14px;
   font-weight: 500;
 }
 
 /* =========================================
-   REVEALED CONTENT
+   OPTIONAL CONTENT
 ========================================= */
 
 .scroll-expansion__content {
   position: relative;
-
   width: 100%;
-  min-height: 40vh;
+  min-height: 100svh;
 
   padding: 80px 8%;
-
   background: #382219;
 }
 
@@ -249,12 +226,11 @@
 
 @media (max-width: 1024px) {
   .scroll-expansion__media {
-    width: 68vw;
-    height: 68svh;
+    border-radius: 20px;
   }
 
   .scroll-expansion__title h2 {
-    font-size: clamp(34px, 6vw, 54px);
+    font-size: clamp(30px, 6vw, 54px);
   }
 }
 
@@ -263,21 +239,7 @@
 ========================================= */
 
 @media (max-width: 767px) {
-  .scroll-expansion {
-    width: 100vw;
-    margin-left: calc(50% - 50vw);
-  }
-
-  .scroll-expansion__hero {
-    width: 100%;
-    height: 100svh;
-    min-height: 100svh;
-  }
-
   .scroll-expansion__media {
-    width: 78vw;
-    height: 58svh;
-
     border-radius: 17px;
   }
 
@@ -287,7 +249,7 @@
   }
 
   .scroll-expansion__title h2 {
-    font-size: clamp(25px, 7.5vw, 40px);
+    font-size: clamp(23px, 7.5vw, 40px);
     line-height: 1.15;
     letter-spacing: -0.03em;
   }
@@ -306,17 +268,8 @@
   }
 }
 
-/* =========================================
-   SMALL MOBILE
-========================================= */
-
 @media (max-width: 380px) {
-  .scroll-expansion__media {
-    width: 84vw;
-    height: 55svh;
-  }
-
   .scroll-expansion__title h2 {
-    font-size: 25px;
+    font-size: 22px;
   }
 }
