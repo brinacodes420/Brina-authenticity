@@ -10,7 +10,7 @@ export const NAV_LINKS = [
 
 export const NAV_SECTION_IDS: string[] = [...NAV_LINKS.map((l) => l.id), 'contact']
 
-export const MARQUEE_WORDS = ['Built to solve','Designed to last']
+export const MARQUEE_WORDS = ['𝔹𝕌𝕀𝕃𝕋 𝕋𝕆 𝕊𝕆𝕃𝕍𝔼','𝔻𝔼𝕊𝕀𝔾ℕ𝔼𝔻 𝕋𝕆 𝕃𝔸𝕊𝕋']
 
 export const ABOUT_STATEMENT =
   "I don't just write code. I turn *imagination* into experiences, ideas into *interfaces*, and possibilities into *digital* *realities*. I bring creativity, thoughtful design and *technology* together to build digital experiences that are purposeful, intuitive and meaningful."

@@ -5,6 +5,7 @@ import Reveal from './Reveal'
 import { BUDGETS, PROJECT_TYPES } from '../data/content'
 import { postJson } from '../lib/api'
 import PatternWaves from './PatternWaves'
+import RotatingText from '../components/RotatingText';
 
 type Status = 'idle' | 'submitting' | 'success' | 'error'
 
@@ -85,14 +86,30 @@ export default function Contact() {
               Ideas deserve to become <em>something real.</em>
             </h2>
             <p className="head__lead">
-                Have an idea, a vision, or a problem worth solving? Let's give it
-                shape, purpose, and a digital home.
-            </p>
+              <span className="contact__eyebrow-static">HAVE</span>
+          <RotatingText
+            texts={[
+              "𝐚𝐧 𝐢𝐝𝐞𝐚",
+              "𝐚 𝐯𝐢𝐬𝐢𝐨𝐧?",
+              "𝐚 𝐩𝐫𝐨𝐛𝐥𝐞𝐦 𝐰𝐨𝐫𝐭𝐡 𝐬𝐨𝐥𝐯𝐢𝐧𝐠?"
+            ]}
+            effect="blur"
+            direction="up"
+            highlight
+            highlightColor= { "#35D99A" }
+            rotationInterval={2600}
+            staggerDuration={0.02}
+            auto
+            loop
+            mainClassName="contact__eyebrow-rotating"
+          />
+        </p>
           </Reveal>
 
+                𝐋𝐞𝐭'𝐬 𝐠𝐢𝐯𝐞 𝐢𝐭 𝐬𝐡𝐚𝐩𝐞, 𝐩𝐮𝐫𝐩𝐨𝐬𝐞, 𝐚𝐧𝐝 𝐚 𝐝𝐢𝐠𝐢𝐭𝐚𝐥 𝐡𝐨𝐦𝐞.
           <Reveal delay={100} className="contact__direct">
-            <a className="contact__mail" href="mailto:hello@brina.studio">
-              hello@brina.studio
+            <a className="contact__mail" href="mailto:b̲r̲i̲n̲a̲c̲o̲d̲e̲s̲4̲2̲0̲@̲g̲m̲a̲i̲l̲.̲c̲o̲m̲">
+              b̲r̲i̲n̲a̲c̲o̲d̲e̲s̲4̲2̲0̲@̲g̲m̲a̲i̲l̲.̲c̲o̲m̲
               <span aria-hidden="true"> ↗</span>
             </a>
           </Reveal>

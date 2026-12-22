@@ -1197,3 +1197,9 @@
     border-radius: 50%;
   }
 }
+
+.hero__marquee {
+  font-size: clamp(3rem, 5vw, 4.5rem);
+  letter-spacing: 0.08em;
+  font-weight: 600;
+}
