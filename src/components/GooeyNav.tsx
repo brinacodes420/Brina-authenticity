@@ -903,12 +903,12 @@ return (
     width="max-content"
     height="auto"
     borderRadius={999}
-    borderWidth={0.045}
-    brightness={100}
-    opacity={1}
-    blur={1}
-    backgroundOpacity={0}
-    saturation={1.15}
+    borderWidth={0.02}
+    brightness={90}
+    opacity={0.75}
+    blur={8}
+    backgroundOpacity={0.06}
+    saturation={1}
     className="gooey-nav-glass"
   >
     <nav

@@ -2,7 +2,6 @@
 import ScrollWords from './ScrollWords'
 import CountUp from './CountUp'
 import Reveal from './Reveal'
-import GlassBead from './GlassBead'
 import { ABOUT_STATEMENT, STATS } from '../data/content'
 
 export default function About() {
@@ -27,16 +26,6 @@ export default function About() {
           <ScrollWords
             text={ABOUT_STATEMENT}
             className="about__statement"
-          />
-
-          <GlassBead
-            tone="emerald"
-            className="about__bead about__bead--a"
-          />
-
-          <GlassBead
-            tone="milk"
-            className="about__bead about__bead--b"
           />
         </div>
 

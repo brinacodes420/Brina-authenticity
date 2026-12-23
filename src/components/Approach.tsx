@@ -75,8 +75,8 @@ export default function Approach() {
 
         {/* Brina statement */}
         <p className="approach__description">
-          Curiosity drives the ideas. Intention shapes the details.
-          Authenticity makes them Brina.
+          𝐂𝐮𝐫𝐢𝐨𝐬𝐢𝐭𝐲 𝐝𝐫𝐢𝐯𝐞𝐬 𝐭𝐡𝐞 𝐢𝐝𝐞𝐚𝐬. 𝐈𝐧𝐭𝐞𝐧𝐭𝐢𝐨𝐧 𝐬𝐡𝐚𝐩𝐞𝐬 
+          𝐭𝐡𝐞 𝐝𝐞𝐭𝐚𝐢𝐥𝐬. 𝐀𝐮𝐭𝐡𝐞𝐧𝐭𝐢𝐜𝐢𝐭𝐲 𝐦𝐚𝐤𝐞𝐬 𝐭𝐡𝐞𝐦 𝐁𝐫𝐢𝐧𝐚.
         </p>
       </div>
     </section>

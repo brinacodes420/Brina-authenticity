@@ -6,9 +6,7 @@ const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85'
 
 const PROJECT_IMAGES: Record<string, string> = {
-  cacao:
-    'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85',
-
+  cacao:'/images/tq.png',
   brookwell: '/images/Brookwell%20hd.png',
 
   lokation: '/images/lokation%20hd.png',
@@ -67,8 +65,8 @@ export default function Work() {
               textShadow: '0 2px 18px rgba(0,0,0,0.25)',
             }}
           >
-            Thoughtfully imagined. Distinctively crafted. Digital experiences
-            shaped by curiosity, intention, and the Brina touch.
+           𝐓𝐡𝐨𝐮𝐠𝐡𝐭𝐟𝐮𝐥𝐥𝐲 𝐢𝐦𝐚𝐠𝐢𝐧𝐞𝐝. 𝐃𝐢𝐬𝐭𝐢𝐧𝐜𝐭𝐢𝐯𝐞𝐥𝐲 𝐜𝐫𝐚𝐟𝐭𝐞𝐝. 𝐃𝐢𝐠𝐢𝐭𝐚𝐥 𝐞𝐱𝐩𝐞𝐫𝐢𝐞𝐧𝐜𝐞𝐬 
+           𝐬𝐡𝐚𝐩𝐞𝐝 𝐛𝐲 𝐜𝐮𝐫𝐢𝐨𝐬𝐢𝐭𝐲, 𝐢𝐧𝐭𝐞𝐧𝐭𝐢𝐨𝐧, 𝐚𝐧𝐝 𝐭𝐡𝐞 𝐁𝐫𝐢𝐧𝐚 𝐭𝐨𝐮𝐜𝐡.
           </p>
         </div>
       </ArcGallery>

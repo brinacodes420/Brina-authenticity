@@ -152,9 +152,6 @@ export default function Offerings() {
               </ul>
 
               <div className="offer__foot">
-                <span className="chip">
-                  Typical timeline · {current.timeline}
-                </span>
 
                 <a href="#contact" className="link-arrow">
                   Discuss this

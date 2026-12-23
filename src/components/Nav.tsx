@@ -6,6 +6,7 @@ import { useActiveSection } from '../hooks/useActiveSection'
 import { NAV_LINKS, NAV_SECTION_IDS } from '../data/content'
 import type { Theme } from '../hooks/useTheme'
 
+
 interface Props {
   theme: Theme
   onToggleTheme: () => void

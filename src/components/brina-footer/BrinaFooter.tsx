@@ -3,7 +3,6 @@ import LiquidGlassContainer from "./LiquidGlassContainer";
 import LiquidNavigation from "./LiquidNavigation";
 import BrinaNewsletter from "./BrinaNewsletter";
 import type { SubscribeHandler } from "./BrinaNewsletter";
-import BrinaWordmark from "./BrinaWordmark";
 import { IconSun, SOCIAL_ICONS } from "./Icons";
 import { FOOTER_COLUMNS, SOCIAL_LINKS } from "./footerData";
 import type { FooterColumn, SocialLink } from "./footerData";
@@ -76,8 +75,6 @@ export default function BrinaFooter({
               </div>
             </div>
           </div>
-
-          <BrinaWordmark />
         </LiquidGlassContainer>
       </div>
     </footer>

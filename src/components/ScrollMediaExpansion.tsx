@@ -38,7 +38,6 @@ const ScrollMediaExpansion = ({
   tagline = 'Built to solve. Designed to last.',
 }: ScrollExpandMediaProps) => {
   const sectionRef = useRef<HTMLDivElement | null>(null)
-
   const [scrollProgress, setScrollProgress] = useState(0)
 
   const [viewport, setViewport] = useState({
@@ -108,7 +107,7 @@ const ScrollMediaExpansion = ({
   const mediaHeight =
     initialHeight + scrollProgress * (viewport.height - initialHeight)
 
-  const textTranslateX = scrollProgress * (isMobile ? 80 : 100)
+  const textTranslateX = scrollProgress * (isMobile ? 180 : 150)
 
   const titleLines = title.split('\n')
   const firstLine = titleLines[0] ?? ''
@@ -173,28 +172,30 @@ const ScrollMediaExpansion = ({
             )}
           </motion.div>
 
-          {/* Brina hero content */}
-          <div
-            className={`scroll-expansion__title ${
-              textBlend ? 'scroll-expansion__title--blend' : ''
-            }`}
-          >
-            <p className="scroll-expansion__eyebrow">
-              {eyebrow}
-            </p>
+      {/* Brina hero content */}
+      <div
+        className={`scroll-expansion__title ${
+          textBlend ? 'scroll-expansion__title--blend' : ''
+        }`}
+      >
+        {/* Left group: move together */}
+        <motion.div
+          className="scroll-expansion__text-group scroll-expansion__text-group--left"
+          style={{ x: -textTranslateX * (viewport.width / 100) }}
+        >
+          <p className="scroll-expansion__eyebrow">{eyebrow}</p>
+          <h2>{firstLine}</h2>
+        </motion.div>
 
-            <motion.h2 style={{ x: -textTranslateX }}>
-              {firstLine}
-            </motion.h2>
-
-            <motion.h2 style={{ x: textTranslateX }}>
-              {secondLine}
-            </motion.h2>
-
-            <p className="scroll-expansion__tagline">
-              {tagline}
-            </p>
-          </div>
+        {/* Right group: move together */}
+        <motion.div
+          className="scroll-expansion__text-group scroll-expansion__text-group--right"
+          style={{ x: textTranslateX * (viewport.width / 100) }}
+        >
+          <h2>{secondLine}</h2>
+          <p className="scroll-expansion__tagline">{tagline}</p>
+        </motion.div>
+      </div>
 
         </section>
       </div>
