@@ -28,14 +28,26 @@ export default function Nav({ theme, onToggleTheme }: Props) {
       ? '/images/brina-dark.png'
       : '/images/brina-emrald.png'
 
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+useEffect(() => {
+  const onScroll = () => {
+    const hero = document.getElementById('overview')
 
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
+    if (!hero) {
+      setScrolled(window.scrollY > 24)
+      return
+    }
 
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
+    const heroBottom = hero.getBoundingClientRect().bottom
+
+    // Reveal the glass navbar near the end of the hero
+    setScrolled(heroBottom <= window.innerHeight * 0.35)
+  }
+
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+
+  return () => window.removeEventListener('scroll', onScroll)
+}, [])
 
   useEffect(() => {
     if (!open) return

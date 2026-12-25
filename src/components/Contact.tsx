@@ -1,11 +1,13 @@
 import { useId, useState } from 'react'
 import type { FormEvent } from 'react'
-import Character from './Character'
 import Reveal from './Reveal'
 import { BUDGETS, PROJECT_TYPES } from '../data/content'
 import { postJson } from '../lib/api'
 import PatternWaves from './PatternWaves'
-import RotatingText from '../components/RotatingText';
+import SplitText from './SplitText'
+import WarpText from './WarpText';
+import "../styles/contact.css"
+import GlassSurface from './GlassSurface'
 
 type Status = 'idle' | 'submitting' | 'success' | 'error'
 
@@ -78,49 +80,61 @@ export default function Contact() {
       <div className="wrap contact__grid">
         <div className="contact__intro">
           <Reveal>
-            <p className="eyebrow">
-              <span className="eyebrow__dot" aria-hidden="true" />
-              Let's create something worth keeping
-            </p>
-            <h2 className="contact__title" id="contact-title">
-              Ideas deserve to become <em>something real.</em>
-            </h2>
-            <p className="head__lead">
-              <span className="contact__eyebrow-static">HAVE</span>
-          <RotatingText
-            texts={[
-              "𝐚𝐧 𝐢𝐝𝐞𝐚",
-              "𝐚 𝐯𝐢𝐬𝐢𝐨𝐧?",
-              "𝐚 𝐩𝐫𝐨𝐛𝐥𝐞𝐦 𝐰𝐨𝐫𝐭𝐡 𝐬𝐨𝐥𝐯𝐢𝐧𝐠?"
-            ]}
-            effect="blur"
-            direction="up"
-            highlight
-            highlightColor= { "#35D99A" }
-            rotationInterval={2600}
-            staggerDuration={0.02}
-            auto
-            loop
-            mainClassName="contact__eyebrow-rotating"
+          <WarpText
+            text="Let's create."
+            className="section-headline"
+            color="#f5f1e9"
+            fontSize="clamp(2.5rem, 7vw, 6rem)"
+            fontWeight={800}
+            warpStrength={0.08}
+            speed={0.4}
+            intro
           />
-        </p>
+
+            <p className="contact__lead">
+                <SplitText
+                  text="Have an idea, a vision or a problem worth solving? Let's give it shape, purpose,and a Digital home."
+                  className="text-2xl font-semibold text-center"
+                  effect="rise"
+                  splitType="chars"
+                  delay={50}
+                  duration={1.25}
+                  staggerFrom="start"
+                  trigger="view"
+                  hoverEffect="lift"
+                  loop={true}
+                  loopDelay={1.5}
+                  mask={false}
+                  threshold={0.1}
+                  rootMargin="-100px"
+                  textAlign="center"
+                />
+            </p>
           </Reveal>
 
-                𝐋𝐞𝐭'𝐬 𝐠𝐢𝐯𝐞 𝐢𝐭 𝐬𝐡𝐚𝐩𝐞, 𝐩𝐮𝐫𝐩𝐨𝐬𝐞, 𝐚𝐧𝐝 𝐚 𝐝𝐢𝐠𝐢𝐭𝐚𝐥 𝐡𝐨𝐦𝐞.
           <Reveal delay={100} className="contact__direct">
-            <a className="contact__mail" href="mailto:b̲r̲i̲n̲a̲c̲o̲d̲e̲s̲4̲2̲0̲@̲g̲m̲a̲i̲l̲.̲c̲o̲m̲">
+            <a className="contact__mail brii" href="mailto:b̲r̲i̲n̲a̲c̲o̲d̲e̲s̲4̲2̲0̲@̲g̲m̲a̲i̲l̲.̲c̲o̲m̲">
               b̲r̲i̲n̲a̲c̲o̲d̲e̲s̲4̲2̲0̲@̲g̲m̲a̲i̲l̲.̲c̲o̲m̲
               <span aria-hidden="true"> ↗</span>
             </a>
           </Reveal>
 
-          <div className="contact__char" aria-hidden="false">
-            <Character className="stage--sm" />
-          </div>
         </div>
 
         <Reveal delay={120} className="contact__card-wrap">
-          <div className="panel contact__card">
+        <GlassSurface
+          width="100%"
+          height="auto"
+          borderRadius={28}
+          borderWidth={0.015}
+          brightness={100}
+          opacity={1}
+          blur={0}
+          backgroundOpacity={0}
+          saturation={1}
+          className="contact__card"
+        >
+              
             {done ? (
               <div className="sent" role="status">
                 <span className="sent__tick" aria-hidden="true">
@@ -212,11 +226,11 @@ export default function Contact() {
                     {status === 'error' ? 'Something went wrong. Please try again, or email us directly.' : ''}
                   </p>
                 </div>
-              </form>
-            )}
-          </div>
-        </Reveal>
+        </form>
+      )}
+    </GlassSurface>
+  </Reveal>
       </div>
     </section>
   )
-}
+} 

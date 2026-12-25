@@ -87,7 +87,7 @@
 .field textarea:focus {
   outline: 0;
   border-color: var(--emerald);
-  box-shadow: 0 0 0 4px rgba(47, 209, 154, 0.22);
+  box-shadow: 0 0 0 4px rgba(17, 95, 69, 0.247);
 }
 .field [aria-invalid='true'] { border-color: var(--signal); }
 .field__err { margin: 0; font-size: 0.84rem; color: var(--signal); }

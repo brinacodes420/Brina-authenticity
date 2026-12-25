@@ -988,3 +988,17 @@
     min-width: 0;
   }
 }
+.approach__stack {
+  position: relative;
+  isolation: isolate;
+  contain: layout;
+}
+
+.approach__glass-card {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+.approach__card-content {
+  position: relative;
+}

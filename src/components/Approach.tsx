@@ -2,6 +2,7 @@
 import ScrollStack, { ScrollStackItem } from './ScrollStack'
 import { STEPS } from '../data/content'
 import GlassSurface from './GlassSurface'
+import WarpText from './WarpText';
 
 export default function Approach() {
   return (
@@ -12,52 +13,51 @@ export default function Approach() {
       aria-labelledby="approach-title"
     >
       <div className="wrap">
-        {/* Section heading */}
-        <div className="approach__heading">
-          <h2
-            id="approach-title"
-            className="mx-auto text-6xl font-medium leading-tight md:text-9xl"
-            style={{ color: '#f5f1e9' }}
-          >
-            𝕆𝕦𝕣 <em>𝔸𝕡𝕡𝕣𝕠𝕒𝕔𝕙.</em>
-          </h2>
-        </div>
+        <WarpText
+          text="Our Approach."
+          className="section-headline"
+          color="#f5f1e9"
+          fontSize="clamp(2.5rem, 7vw, 6rem)"
+          fontWeight={800}
+          warpStrength={0.08}
+          speed={0.4}
+          intro
+        />
 
         {/* ScrollStack process cards */}
         <div className="approach__stack">
           <ScrollStack
             useWindowScroll
             stackPosition="12%"
-            itemDistance={150}
-            itemStackDistance={14}
+            itemDistance={100}
+            itemStackDistance={18}
             baseScale={0.98}
             itemScale={0.01}
             dimAmount={0}
             blurAmount={0}
             tiltAmount={0}
             rotationAmount={0}
-            smoothScroll
             snap={false}
           >
             {STEPS.map((step) => (
               <ScrollStackItem key={step.number}>
-              <GlassSurface
-                width="100%"
-                height="100%"
-                borderRadius={28}
-                borderWidth={0.025}
-                brightness={32}
-                opacity={0.52}
-                blur={3}
-                backgroundOpacity={0.08}
-                saturation={1.05}
-                distortionScale={-18}
-                redOffset={0}
-                greenOffset={0}
-                blueOffset={1}
-                className="approach__glass-card"
-                style={{ minHeight: 340, background: 'transparent' }}
-              >
+                <GlassSurface
+                  width="100%"
+                  height="100%"
+                  borderRadius={28}
+                  borderWidth={0.005}
+                  brightness={45}
+                  opacity={0.65}
+                  blur={1}
+                  backgroundOpacity={0.025}
+                  saturation={1.05}
+                  distortionScale={0}
+                  redOffset={0}
+                  greenOffset={0}
+                  blueOffset={0}
+                  className="approach__glass-card"
+                  style={{ minHeight: 340, background: 'transparent' }}
+                >
                   <div className="approach__card-content">
                     <span className="step__num">{step.number}</span>
 
@@ -76,7 +76,7 @@ export default function Approach() {
         {/* Brina statement */}
         <p className="approach__description">
           𝐂𝐮𝐫𝐢𝐨𝐬𝐢𝐭𝐲 𝐝𝐫𝐢𝐯𝐞𝐬 𝐭𝐡𝐞 𝐢𝐝𝐞𝐚𝐬. 𝐈𝐧𝐭𝐞𝐧𝐭𝐢𝐨𝐧 𝐬𝐡𝐚𝐩𝐞𝐬 
-          𝐭𝐡𝐞 𝐝𝐞𝐭𝐚𝐢𝐥𝐬. 𝐀𝐮𝐭𝐡𝐞𝐧𝐭𝐢𝐜𝐢𝐭𝐲 𝐦𝐚𝐤𝐞𝐬 𝐭𝐡𝐞𝐦 𝐁𝐫𝐢𝐧𝐚.
+          𝐭𝐡𝐞 𝐝𝐞𝐭𝐚𝐢𝐥𝐬.
         </p>
       </div>
     </section>

@@ -3,11 +3,13 @@ import { useState } from 'react'
 import Reveal from './Reveal'
 import PatternWaves from './PatternWaves'
 import { FAQS } from '../data/content'
+import WarpText from './WarpText';
 
 export default function Faq() {
   const [open, setOpen] = useState<number | null>(0)
 
   return (
+
     <section id="faqs" className="section section--tint faq" data-tone="peach" aria-labelledby="faq-title">
 
     <PatternWaves
@@ -23,13 +25,16 @@ export default function Faq() {
 
       <div className="wrap faq__grid">
         <div className="faq__intro">
-        <h2
-          id="faq-title"
-          className="mx-auto text-6xl font-medium leading-tight md:text-9xl"
-          style={{ color: '#f5f1e9' }}
-        >
-          𝔾𝕠𝕠𝕕 𝕋𝕠 <em>𝕂𝕟𝕠𝕨.</em>
-        </h2>
+        <WarpText
+          text="Good to Know."
+          className="section-headline"
+          color="#f5f1e9"
+          fontSize="clamp(2.5rem, 7vw, 6rem)"
+          fontWeight={800}
+          warpStrength={0.08}
+          speed={0.4}
+          intro
+        />
 
         <p className="faq__description">
           Questions, <em>answered.</em>

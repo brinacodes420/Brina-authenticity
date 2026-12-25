@@ -5,6 +5,7 @@ import Reveal from './Reveal'
 import HoloMosaic from './HoloMosaic'
 import { OFFERINGS } from '../data/content'
 import GlassSurface from './GlassSurface'
+import WarpText from './WarpText';
 
 export default function Offerings() {
   const [active, setActive] = useState(0)
@@ -62,13 +63,16 @@ export default function Offerings() {
       />
 
 <div className="wrap">
-  <h2
-    id="offerings-title"
-    className="mx-auto text-6xl font-medium leading-tight md:text-9xl"
-    style={{ color: '#f5f1e9' }}
-  >
-    𝕄𝕪 <em>ℂ𝕣𝕒𝕗𝕥.</em>
-  </h2>
+    <WarpText
+      text="My Craft."
+      className="section-headline" 
+      color="#f5f1e9"
+      fontSize="clamp(2.5rem, 7vw, 6rem)"
+      fontWeight={800}
+      warpStrength={0.08}
+      speed={0.4}
+      intro
+    />
 
   <p className="offerings__description">
     Where ideas meet <em>intention.</em>

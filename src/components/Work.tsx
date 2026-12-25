@@ -1,14 +1,14 @@
 
 import { ArcGallery, type ArcItem } from './ArcGallery'
 import { PROJECTS } from '../data/content'
+import WarpText from './WarpText'
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85'
 
 const PROJECT_IMAGES: Record<string, string> = {
-  cacao:'/images/tq.png',
+  cacao: '/images/tq.png',
   brookwell: '/images/Brookwell%20hd.png',
-
   lokation: '/images/lokation%20hd.png',
 
   'pistachio-lane':
@@ -24,17 +24,46 @@ const ITEMS: ArcItem[] = PROJECTS.map((project) => ({
   caption: project.blurb,
 }))
 
+
 export default function Work() {
   return (
     <div
       id="work"
-      className="work-arc"
+      className="work-arc relative"
       aria-labelledby="work-title"
       style={{
         background:
           'linear-gradient(135deg, #241713 0%, #38231c 55%, #1d120f 100%)',
       }}
     >
+      {/* Heading and description overlay */}
+      <div className="pointer-events-none absolute left-0 top-0 z-10 w-full px-6 pt-12 text-center md:pt-16">
+        <WarpText
+          text="Selected Work."
+          className="section-headline"
+          color="#f5f1e9"
+          fontSize="clamp(2.5rem, 7vw, 6rem)"
+          fontWeight={800}
+          warpStrength={0.08}
+          speed={0.4}
+          intro
+        />
+
+        <p
+         className="mx-auto mt-4 max-w-2xl px-4 text-base font-medium italic leading-relaxed sm:mt-5 md:text-xl"
+          style={{
+            color: '#e5f3eb',
+            fontFamily: '"Cormorant Garamond", serif',
+            letterSpacing: '0.015em',
+            textShadow: '0 2px 18px rgba(0,0,0,0.25)',
+          }}
+        >
+          𝐓𝐡𝐨𝐮𝐠𝐡𝐭𝐟𝐮𝐥𝐥𝐲 𝐢𝐦𝐚𝐠𝐢𝐧𝐞𝐝. 𝐃𝐢𝐬𝐭𝐢𝐧𝐜𝐭𝐢𝐯𝐞𝐥𝐲 𝐜𝐫𝐚𝐟𝐭𝐞𝐝. 𝐃𝐢𝐠𝐢𝐭𝐚𝐥 𝐞𝐱𝐩𝐞𝐫𝐢𝐞𝐧𝐜𝐞𝐬
+          𝐬𝐡𝐚𝐩𝐞𝐝 𝐛𝐲 𝐜𝐮𝐫𝐢𝐨𝐬𝐢𝐭𝐲, 𝐢𝐧𝐭𝐞𝐧𝐭𝐢𝐨𝐧, 𝐚𝐧𝐝 𝐭𝐡𝐞 𝐁𝐫𝐢𝐧𝐚 𝐭𝐨𝐮𝐜𝐡.
+        </p>
+      </div>
+
+      {/* Gallery remains in its original position */}
       <ArcGallery
         items={ITEMS}
         ratio={1.4}
@@ -46,30 +75,8 @@ export default function Work() {
         titleWeight={600}
         captionWeight={400}
         className="work-arc__gallery"
-      >
-        <div className="pointer-events-none absolute left-0 top-0 z-10 w-full px-6 pt-12 text-center md:pt-16">
-          <h2
-            id="work-title"
-            className="mx-auto text-6xl font-medium leading-tight md:text-9xl"
-            style={{ color: '#f5f1e9' }}
-          >
-            𝕊𝕖𝕝𝕖𝕔𝕥𝕖𝕕 <em>𝕎𝕠𝕣𝕜.</em>
-          </h2>
-
-          <p
-            className="mx-auto mt-5 max-w-3xl text-base font-medium italic leading-relaxed md:text-xl"
-            style={{
-              color: '#e5f3eb',
-              fontFamily: '"Cormorant Garamond", serif',
-              letterSpacing: '0.015em',
-              textShadow: '0 2px 18px rgba(0,0,0,0.25)',
-            }}
-          >
-           𝐓𝐡𝐨𝐮𝐠𝐡𝐭𝐟𝐮𝐥𝐥𝐲 𝐢𝐦𝐚𝐠𝐢𝐧𝐞𝐝. 𝐃𝐢𝐬𝐭𝐢𝐧𝐜𝐭𝐢𝐯𝐞𝐥𝐲 𝐜𝐫𝐚𝐟𝐭𝐞𝐝. 𝐃𝐢𝐠𝐢𝐭𝐚𝐥 𝐞𝐱𝐩𝐞𝐫𝐢𝐞𝐧𝐜𝐞𝐬 
-           𝐬𝐡𝐚𝐩𝐞𝐝 𝐛𝐲 𝐜𝐮𝐫𝐢𝐨𝐬𝐢𝐭𝐲, 𝐢𝐧𝐭𝐞𝐧𝐭𝐢𝐨𝐧, 𝐚𝐧𝐝 𝐭𝐡𝐞 𝐁𝐫𝐢𝐧𝐚 𝐭𝐨𝐮𝐜𝐡.
-          </p>
-        </div>
-      </ArcGallery>
+      />
     </div>
   )
 }
+

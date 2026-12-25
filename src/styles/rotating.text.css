@@ -49,3 +49,74 @@
   flex-shrink: 0;
   white-space: pre;
 }
+
+.contact__eyebrow-rotating {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.12em 0.3em;
+  border-radius: 0.18em;
+  line-height: 1.15;
+  white-space: nowrap;
+  vertical-align: middle;
+  overflow: hidden;
+}
+
+.contact__eyebrow-rotating .text-rotate-highlight-content {
+  display: inline-flex;
+  align-items: center;
+}
+
+.contact__eyebrow-rotating .text-rotate {
+  display: inline-flex;
+  align-items: center;
+}
+
+.contact__eyebrow-rotating .text-rotate-element {
+  display: inline-block;
+}
+
+.contact__eyebrow-rotating {
+  display: inline-flex;
+  vertical-align: baseline;
+  align-items: center;
+  padding: 0.06em 0.2em;
+  border-radius: 4px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.contact__eyebrow-rotating .text-rotate-highlight-content {
+  display: inline-flex;
+  align-items: center;
+}
+
+.contact__eyebrow-rotating .text-rotate {
+  display: inline-flex;
+  align-items: center;
+}
+
+.contact__eyebrow-rotating .text-rotate-element {
+  display: inline-block;
+}
+.contact__lead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.25em;
+}
+
+.contact__eyebrow-static {
+  display: inline;
+  white-space: nowrap;
+}
+
+.contact__eyebrow-rotating {
+  display: inline-flex;
+  vertical-align: baseline;
+  align-items: center;
+  padding: 0.06em 0.2em;
+  border-radius: 4px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
