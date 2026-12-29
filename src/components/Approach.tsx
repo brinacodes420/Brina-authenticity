@@ -29,11 +29,12 @@ export default function Approach() {
           <ScrollStack
             useWindowScroll
             stackPosition="12%"
-            itemDistance={100}
-            itemStackDistance={18}
+            itemDistance={80}
+            itemStackDistance={20}
             baseScale={0.98}
             itemScale={0.01}
             dimAmount={0}
+            smoothScroll={false}
             blurAmount={0}
             tiltAmount={0}
             rotationAmount={0}
@@ -54,6 +55,8 @@ export default function Approach() {
                   distortionScale={0}
                   redOffset={0}
                   greenOffset={0}
+                  renderer="svg"
+                  refraction={false}
                   blueOffset={0}
                   className="approach__glass-card"
                   style={{ minHeight: 340, background: 'transparent' }}
