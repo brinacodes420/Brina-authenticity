@@ -47,11 +47,11 @@ export default function Approach() {
                   height="100%"
                   borderRadius={28}
                   borderWidth={0.005}
-                  brightness={45}
-                  opacity={0.65}
+                  brightness={60}
+                  opacity={0.15}
                   blur={1}
-                  backgroundOpacity={0.025}
-                  saturation={1.05}
+                  backgroundOpacity={0.015}
+                  saturation={0.85}
                   distortionScale={0}
                   redOffset={0}
                   greenOffset={0}
