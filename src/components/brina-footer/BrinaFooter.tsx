@@ -48,7 +48,7 @@ export default function BrinaFooter({
             </p>
             <BrinaNewsletter onSubscribe={onSubscribe} />
             <p className="bf-fine">
-              Stay connected with Brina.
+              
             </p>
             </div>
             <LiquidNavigation columns={columns} />

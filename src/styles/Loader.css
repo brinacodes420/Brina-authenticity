@@ -37,8 +37,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #000;
-  animation: brina-logo-intro 5s ease forwards;
+  background: #020b07;
+  animation: brina-logo-intro 10s ease forwards;
 }
 
 .loader-logo {
@@ -47,7 +47,7 @@
   object-fit: contain;
   opacity: 0;
   transform: scale(0.96);
-  animation: brina-logo-reveal 5s ease forwards;
+  animation: brina-logo-reveal 10s ease forwards;
 }
 
 @keyframes brina-logo-intro {

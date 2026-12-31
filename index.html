@@ -5,6 +5,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 
+        <!-- Initial loader background -->
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #020b07;
+      }
+    </style>
+
     <!-- Browser theme -->
     <meta name="theme-color" content="#FFFFFF" />
 
@@ -48,7 +57,7 @@
         if (meta) {
           meta.setAttribute(
             'content',
-            theme === 'dark' ? '#3B241C' : '#FFFFFF'
+            '#020b07'
           );
         }
       })();

@@ -37,6 +37,7 @@ export interface FlexCarouselProps extends Partial<PresetValues> {
   cardHeight?: number;
   gap?: number;
   onReveal?: () => void;
+  onIntroComplete?: () => void
   radius?: number;
   fit?: CardFit;
   squeeze?: number;
@@ -122,10 +123,11 @@ interface Engine {
 }
 
 interface Callbacks {
-  onChange?: (index: number, item: FlexCarouselItem) => void;
-  onSelect?: (index: number, item: FlexCarouselItem) => void;
-  onReveal?: () => void;
-}
+  onChange?: (index: number, item: FlexCarouselItem) => void
+  onSelect?: (index: number, item: FlexCarouselItem) => void
+  onReveal?: () => void
+  onIntroComplete?: () => void
+} 
 
 const photo = (id: string) =>
   `https://images.unsplash.com/${id}?w=1200&q=80&auto=format&fit=max`;
@@ -193,6 +195,8 @@ const DEFAULT_ITEMS: FlexCarouselItem[] = [
   }
 ];
 
+const CAROUSEL_ITEMS = DEFAULT_ITEMS.slice(1, 7);
+
 /* Shared image cache.
    Multiple slots and component instances reuse the same loaded image. */
 const imageCache = new Map<string, Promise<HTMLImageElement>>();
@@ -233,7 +237,7 @@ const getCachedImage = (src: string): Promise<HTMLImageElement> => {
 
 /* Can be called before mounting FlexCarousel to warm its image cache. */
 export const preloadFlexCarouselImages = (
-  items: FlexCarouselItem[] = DEFAULT_ITEMS
+  items: FlexCarouselItem[] = CAROUSEL_ITEMS
 ): Promise<PromiseSettledResult<HTMLImageElement>[]> => {
   return Promise.allSettled(items.map(item => getCachedImage(item.src)));
 };
@@ -477,7 +481,7 @@ const Digits = ({ value }: { value: number }) => (
 );
 
 const FlexCarousel = ({
-  items = DEFAULT_ITEMS,
+  items = CAROUSEL_ITEMS,
   preset = 'liquid',
   intro = 'rise',
   cardHeight = 0.60,
@@ -503,6 +507,7 @@ const FlexCarousel = ({
   onChange,
   onSelect,
   onReveal,
+  onIntroComplete,
   className = '',
   style
 }: FlexCarouselProps) => {
@@ -524,12 +529,17 @@ const FlexCarousel = ({
   ): PresetValues[K] =>
     value === undefined || value === null ? base[key] : value;
 
-  const list = items && items.length ? items : DEFAULT_ITEMS;
+  const list = items && items.length ? items : CAROUSEL_ITEMS;
   const itemsKey = list.map(item => item.src).join('|');
 
   useEffect(() => {
     itemsRef.current = list;
-    callbacksRef.current = { onChange, onSelect, onReveal };
+    callbacksRef.current = {
+      onChange,
+      onSelect,
+      onReveal,
+      onIntroComplete,
+    };
 
     settingsRef.current = {
       intro,
@@ -676,7 +686,10 @@ const FlexCarousel = ({
     let interactedAt = -Infinity;
     let autoplayAt = performance.now();
     let hasFocus = false;
+
     let revealSent = false;
+    let introCompleteSent = false;
+
     let autoSteps = 0;
     let deform = 0;
     let deformVel = 0;
@@ -1035,7 +1048,14 @@ const FlexCarousel = ({
       introState.done = !introState.running;
       introState.t = 0;
 
-      if (introState.done) setRevealed(true);
+      if (introState.done) {
+  setRevealed(true)
+
+  if (!introCompleteSent) {
+    introCompleteSent = true
+    callbacksRef.current.onIntroComplete?.()
+  }
+}
 
       if (introState.kind === 'spin') {
         const distance = m.loop * 1.6 + width;
@@ -1137,9 +1157,14 @@ const FlexCarousel = ({
         );
 
         if (introState.t >= 1) {
-          introState.running = false;
-          introState.done = true;
-          setRevealed(true);
+          introState.running = false
+          introState.done = true
+          setRevealed(true)
+
+          if (!introCompleteSent) {
+            introCompleteSent = true
+            callbacksRef.current.onIntroComplete?.()
+          }
         }
 
         animating = true;
@@ -1227,12 +1252,12 @@ const FlexCarousel = ({
       ) {
         autoplayAt = now;
 
-        if (autoSteps < 7) {
-          step(m, 1);
-          autoSteps++;
-        } else {
-          openFocus(activeIndex);
-        }
+      if (autoSteps < m.centers.length - 1) {
+        step(m, 1);
+        autoSteps++;
+      } else {
+        openFocus(activeIndex);
+      }
       }
 
       if (s.autoplay && !reducedMotion) animating = true;
@@ -1287,14 +1312,14 @@ const FlexCarousel = ({
         animating = true;
       }
 
-      if (
-        focus.target === 1 &&
-        focus.t === 1 &&
-        !revealSent
-      ) {
-        revealSent = true;
-        callbacksRef.current.onReveal?.();
-      }
+    if (
+      focus.target === 1 &&
+      focus.t === 1 &&
+      !revealSent
+    ) {
+      revealSent = true;
+      callbacksRef.current.onReveal?.();
+    }
 
       const focusAmount = clamp01(focus.t);
       const focusEase = easeInOut(focusAmount);

@@ -20,18 +20,21 @@ export default function App() {
 
   return (
     <>
-     <BlobCursor
-      material="chrome"
-      size={50}
-      magnify
-      magnification={1.8}
-      magnifyRadius={0.85}
-      hideCursor
-    />
+      <BlobCursor
+        material="chrome"
+        size={50}
+        magnify
+        magnification={1.8}
+        magnifyRadius={0.85}
+        hideCursor
+      />
 
       <div className="brina-website">
         {!showLoader && (
-          <Nav theme={theme} onToggleTheme={toggle} />
+          <Nav
+            theme={theme}
+            onToggleTheme={toggle}
+          />
         )}
 
         <Hero />
@@ -46,7 +49,9 @@ export default function App() {
       </div>
 
       {showLoader && (
-        <Loader onReveal={() => setShowLoader(false)} />
+        <Loader
+          onReveal={() => setShowLoader(false)}
+        />
       )}
     </>
   )
