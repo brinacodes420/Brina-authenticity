@@ -3,7 +3,6 @@ import ScrollWords from './ScrollWords'
 import CountUp from './CountUp'
 import Reveal from './Reveal'
 import { ABOUT_STATEMENT, STATS } from '../data/content'
-import WarpText from './WarpText';
 
 export default function About() {
   return (
@@ -13,16 +12,9 @@ export default function About() {
       aria-labelledby="about-title"
     >
       <div className="wrap">
-        <WarpText
-          text="About Brina."
-          className="section-headline"
-          color="#f5f1e9"
-          fontSize="clamp(2.5rem, 7vw, 6rem)"
-          fontWeight={800}
-          warpStrength={0.08}
-          speed={0.4}
-          intro
-        />
+        <h2 className="section-headline">
+        About Me.
+      </h2>
 
         <div className="about__body">
           <ScrollWords
