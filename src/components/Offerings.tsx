@@ -2,7 +2,6 @@
 import { useRef, useState } from 'react'
 import type { KeyboardEvent } from 'react'
 import Reveal from './Reveal'
-import HoloMosaic from './HoloMosaic'
 import { OFFERINGS } from '../data/content'
 import GlassSurface from './GlassSurface'
 import WarpText from './WarpText';
@@ -48,19 +47,6 @@ export default function Offerings() {
       data-tone="emerald"
       aria-labelledby="offerings-title"
     >
-      <HoloMosaic
-        className="offerings__holo"
-        color="#6B422F"
-        metalColor="#1FA575"
-        spectrum="pearl"
-        speed={0.35}
-        intensity={1.2}
-        saturation={0.7}
-        glitter={0.35}
-        opacity={0.45}
-        mouseInteraction
-        flipOnClick={false}
-      />
 
 <div className="wrap">
     <WarpText
