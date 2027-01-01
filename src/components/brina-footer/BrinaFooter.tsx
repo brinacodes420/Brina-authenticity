@@ -38,25 +38,23 @@ export default function BrinaFooter({
       <div className="bf-inner">
         <LiquidGlassContainer>
           <div className="bf-top">
-            <div className="bf-brand">
-              <a href="/" className="bf-logo" aria-label="Brina home"><span className="bf-gem" aria-hidden="true">B</span>
-                   Brina Authenticity</a>
-            <h2 className="bf-headline">Beyond the ordinary.</h2>
+          <div className="bf-brand">
+          <a href="#home" className="bf-logo" aria-label="Brina home">
+            <img src="/images/brina-emrald.png" alt="Brina" />
+          </a>
+
             <p className="bf-description">
-              Thoughtful ideas, intentional design and digital experiences
-              built to make a difference.
+              Built on curiosity. Guided by purpose.
             </p>
+
             <BrinaNewsletter onSubscribe={onSubscribe} />
-            <p className="bf-fine">
-              
-            </p>
-            </div>
+          </div>
             <LiquidNavigation columns={columns} />
           </div>
 
           <div className="bf-bar">
             <div className="bf-left">
-              <span>© {new Date().getFullYear()} Brina Authenticity</span>
+              <span>© {new Date().getFullYear()} Brina </span>
               <span className="bf-status"><i aria-hidden="true" />{statusLabel}</span>
             </div>
             <div className="bf-right">
@@ -67,7 +65,6 @@ export default function BrinaFooter({
                 })}
               </ul>
               <div className="bf-themebox">
-                <span>{evening ? "Evening" : "Day"}</span>
                 <button type="button" role="switch" aria-checked={evening} aria-label="Evening theme" className="bf-switch"
                   onClick={() => setTheme(evening ? "day" : "evening")}>
                   <i className="bf-knob"><IconSun size={14} /></i>

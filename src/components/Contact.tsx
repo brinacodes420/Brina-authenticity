@@ -237,8 +237,8 @@ export default function Contact() {
                     id={`${uid}-email`}
                     type="email"
                     inputMode="email"
+                    placeholder="Email"
                     autoComplete="email"
-                    placeholder="you@example.com"
                     value={values.email}
                     aria-invalid={Boolean(errors.email)}
                     aria-describedby={
@@ -252,38 +252,6 @@ export default function Contact() {
                       {errors.email}
                     </p>
                   )}
-                </div>
-
-                <div className="field">
-                  <label htmlFor={`${uid}-type`}>Project type</label>
-
-                  <select
-                    id={`${uid}-type`}
-                    value={values.type}
-                    onChange={(e) => set('type', e.target.value)}
-                  >
-                    {PROJECT_TYPES.map((type) => (
-                      <option key={type} value={type}>
-                        {type}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="field">
-                  <label htmlFor={`${uid}-budget`}>Estimated budget</label>
-
-                  <select
-                    id={`${uid}-budget`}
-                    value={values.budget}
-                    onChange={(e) => set('budget', e.target.value)}
-                  >
-                    {BUDGETS.map((budget) => (
-                      <option key={budget} value={budget}>
-                        {budget}
-                      </option>
-                    ))}
-                  </select>
                 </div>
 
                 <div className="field">

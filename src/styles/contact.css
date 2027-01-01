@@ -488,3 +488,26 @@
     transition: none;
   }
 }
+/* Tighten heading-to-description spacing */
+.contact__intro .contact__lead {
+  margin-top: -4rem;
+}
+
+@media (max-width: 900px) {
+  .contact__intro .contact__lead {
+    margin-top: -3rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .contact__intro .contact__lead {
+    margin-top: -3rem;
+  }
+}
+.contact .form__foot button {
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0.75rem 1.5rem;
+  align-self: flex-start;
+  font-size: 0.85rem;
+}

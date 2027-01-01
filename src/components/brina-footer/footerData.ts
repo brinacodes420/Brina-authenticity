@@ -5,25 +5,16 @@ export interface SocialLink { label: string; href: string; icon: SocialIcon }
 
 /** Swap placeholder hrefs for real routes as pages are built. */
 export const FOOTER_COLUMNS: FooterColumn[] = [
-  { title: "Product", links: [
-    { label: "Overview", href: "#overview" },
-    { label: "Our Products", href: "#products" },
-    { label: "Features", href: "#features" },
-    { label: "What’s New", href: "#whats-new" } ] },
-  { title: "Company", links: [
-    { label: "About Brina", href: "#about" },
-    { label: "Our Approach", href: "#approach" },
-    { label: "Our Work", href: "#work" },
-    { label: "Contact", href: "#contact" } ] },
-  { title: "Resources", links: [
-    { label: "Documentation", href: "#docs" },
-    { label: "Help Centre", href: "#help" },
-    { label: "Insights", href: "#insights" },
-    { label: "FAQs", href: "#faqs" } ] },
-  { title: "Legal", links: [
-    { label: "Privacy Policy", href: "#privacy" },
-    { label: "Terms of Service", href: "#terms" },
-    { label: "Cookie Policy", href: "#cookies" } ] },
+  {
+    title: "",
+    links: [
+      { label: "About Brina", href: "#about" },
+      { label: "Our Approach", href: "#approach" },
+      { label: "Our Work", href: "#work" },
+      { label: "Contact", href: "#contact" },
+      { label: "FAQs", href: "#faqs" },
+    ],
+  },
 ];
 
 export const SOCIAL_LINKS: SocialLink[] = [

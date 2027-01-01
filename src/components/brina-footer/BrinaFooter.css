@@ -79,3 +79,10 @@
   .bf-bar, .bf-right { justify-content: space-between; width: 100%; }
 }
 @keyframes bf-ping { 70%, 100% { box-shadow: 0 0 0 .55rem rgba(79, 233, 168, 0); } }
+
+.bf-logo img {
+  display: block;
+  width: 90px;
+  height: 55px;
+  object-fit: contain;
+}
