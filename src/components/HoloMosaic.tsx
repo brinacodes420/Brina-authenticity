@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type HTMLAttributes } from 'react';
 
-import "../styles/HoloMosaic.css";
+import '../styles/HoloMosaic.css';
 
 const MAX_WAVES = 6;
 const MAX_RENDER_DIM = 2400;

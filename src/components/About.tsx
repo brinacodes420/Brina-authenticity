@@ -8,7 +8,8 @@ export default function About() {
   return (
     <section
       id="about"
-      className="section about"
+      className="section section--tint about"
+      data-tone="peach"
       aria-labelledby="about-title"
     >
       <div className="wrap">

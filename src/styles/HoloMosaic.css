@@ -2,7 +2,6 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 500px;
   overflow: hidden;
 }
 
@@ -13,7 +12,6 @@
   width: 100%;
   height: 100%;
 }
-
 .offerings {
   position: relative;
   isolation: isolate;
@@ -27,8 +25,7 @@
   pointer-events: none;
 }
 
-.offerings__holo canvas {
-  display: block;
+.offerings__holo > * {
   width: 100%;
   height: 100%;
 }
@@ -36,19 +33,4 @@
 .offerings > .wrap {
   position: relative;
   z-index: 1;
-  max-width: 1200px;
-  margin-inline: auto;
-  padding-inline: 1rem;
-}
-
-.offerings .section-headline {
-  margin-bottom: 1rem;
-  margin-left: -180px;
-  padding-bottom: 10px;
-}
-
-.offerings__description {
-  max-width: 900px;
-  margin: 0;
-  line-height: 1.6;
 }
