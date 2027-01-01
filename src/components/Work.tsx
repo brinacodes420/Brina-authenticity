@@ -1,6 +1,7 @@
 
 import { ArcGallery, type ArcItem } from './ArcGallery'
 import { PROJECTS } from '../data/content'
+import PatternWaves from './PatternWaves'
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85'
@@ -23,18 +24,24 @@ const ITEMS: ArcItem[] = PROJECTS.map((project) => ({
   caption: project.blurb,
 }))
 
-
 export default function Work() {
   return (
-    <div
+    <section
       id="work"
-      className="work-arc relative"
+      className="work-arc relative section section--tint"
+      data-tone="peach"
       aria-labelledby="work-title"
-      style={{
-        background:
-          'linear-gradient(135deg, #241713 0%, #38231c 55%, #1d120f 100%)',
-      }}
     >
+    <PatternWaves
+      preset="silk"
+      color="#1FA575"
+      backgroundColor="rgba(0,0,0,0)"
+      opacity={0.22}
+      interactive={true}
+      cursorSize={0.12}
+      cursorStrength={0.025}
+      className="faq__waves"
+    />
       {/* Heading and description overlay */}
       <div className="pointer-events-none absolute left-0 top-0 z-10 w-full px-6 pt-12 text-center md:pt-16">
         <h2 id="work-title" className="section-headline">
@@ -42,7 +49,7 @@ export default function Work() {
         </h2>
 
         <p
-         className="mx-auto mt-4 max-w-2xl px-4 text-base font-medium italic leading-relaxed sm:mt-5 md:text-xl"
+          className="mx-auto mt-4 max-w-2xl px-4 text-base font-medium italic leading-relaxed sm:mt-5 md:text-xl"
           style={{
             color: '#e5f3eb',
             fontFamily: '"Cormorant Garamond", serif',
@@ -68,7 +75,6 @@ export default function Work() {
         captionWeight={400}
         className="work-arc__gallery"
       />
-    </div>
+    </section>
   )
 }
-

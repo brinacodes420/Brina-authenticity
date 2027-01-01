@@ -106,7 +106,11 @@ img {
 
 /* Tinted bands fade in and out, so sections never meet at a hard seam. */
 .section--tint {
-  background: linear-gradient(180deg, transparent, var(--tint) 14%, var(--tint) 86%, transparent);
+  background: linear-gradient(
+    180deg,
+    var(--tint) 0%,
+    var(--tint) 100%
+  );
   transition: background var(--theme-time) var(--ease);
 }
 

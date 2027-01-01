@@ -1252,12 +1252,13 @@ const FlexCarousel = ({
       ) {
         autoplayAt = now;
 
-      if (autoSteps < m.centers.length - 1) {
-        step(m, 1);
-        autoSteps++;
-      } else {
-        openFocus(activeIndex);
-      }
+    if (autoSteps < m.centers.length - 1) {
+      step(m, 1);
+      autoSteps++;
+    } else if (!revealSent) {
+      revealSent = true;
+      callbacksRef.current.onReveal?.();
+    }
       }
 
       if (s.autoplay && !reducedMotion) animating = true;
@@ -1312,39 +1313,17 @@ const FlexCarousel = ({
         animating = true;
       }
 
-    if (
-      focus.target === 1 &&
-      focus.t === 1 &&
-      !revealSent
-    ) {
-      revealSent = true;
-      callbacksRef.current.onReveal?.();
-    }
+    const focusAmount = clamp01(focus.t);
+    const focusEase = easeInOut(focusAmount);
 
-      const focusAmount = clamp01(focus.t);
-      const focusEase = easeInOut(focusAmount);
+    if (lift !== 1) {
+      lift = 1;
 
-      const focusW =
-        focus.index >= 0 && focus.index < n
-          ? m.widths[focus.index]
-          : m.cardH;
-
-      const focusScale = Math.max(
-        1,
-        (width / focusW) * 1.03,
-        (height / m.cardH) * 1.03
+      container.style.setProperty(
+        '--flex-carousel-lift',
+        '1'
       );
-
-      const nextLift = 1 + (focusScale - 1) * focusEase;
-
-      if (Math.abs(nextLift - lift) > 0.0005) {
-        lift = nextLift;
-
-        container.style.setProperty(
-          '--flex-carousel-lift',
-          lift.toFixed(4)
-        );
-      }
+    }
 
       const effects = introEffects();
 
@@ -1436,7 +1415,7 @@ const FlexCarousel = ({
 
             if (focusAmount > 0) {
               if (i === focus.index && Math.abs(rel) < w) {
-                scale *= 1 + (focusScale - 1) * focusEase;
+                scale *= 1;
               } else {
                 const order = Math.min(Math.abs(rel) / width, 1) * 0.25;
                 const part = easeInOut(focusAmount * 1.25 - order);

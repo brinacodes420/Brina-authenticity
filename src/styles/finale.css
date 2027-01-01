@@ -144,7 +144,7 @@
   height: calc(100svh - 40px);
   min-height: calc(100svh - 20px);
   overflow: hidden;
-  background: #17251f;
+  /* Background is controlled by section--tint */
 }
 
 .work-arc__gallery {
@@ -155,8 +155,6 @@
   overflow: hidden;
   transform: translateY(-110px);
 }
-
-
 
 .work-arc__gallery > div {
   position: relative;

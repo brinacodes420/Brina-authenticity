@@ -1,17 +1,29 @@
 
-import ScrollStack, { ScrollStackItem } from './ScrollStack'
-import { STEPS } from '../data/content'
-import GlassSurface from './GlassSurface'
+import ScrollStack, { ScrollStackItem } from './ScrollStack';
+import { STEPS } from '../data/content';
+import GlassSurface from './GlassSurface';
 import WarpText from './WarpText';
+import PatternWaves from './PatternWaves';
 
 export default function Approach() {
   return (
     <section
       id="approach"
-      className="section approach"
-      data-tone="pistachio"
+      className="section section--tint approach"
+      data-tone="peach"
       aria-labelledby="approach-title"
     >
+    <PatternWaves
+      preset="silk"
+      color="#1FA575"
+      backgroundColor="rgba(0,0,0,0)"
+      opacity={0.22}
+      interactive={true}
+      cursorSize={0.12}
+      cursorStrength={0.025}
+      className="faq__waves"
+    />
+
       <div className="wrap">
         <WarpText
           text="Our Approach."
@@ -24,7 +36,6 @@ export default function Approach() {
           intro
         />
 
-        {/* ScrollStack process cards */}
         <div className="approach__stack">
           <ScrollStack
             useWindowScroll
@@ -46,12 +57,12 @@ export default function Approach() {
                   width="100%"
                   height="100%"
                   borderRadius={28}
-                  borderWidth={0.005}
-                  brightness={60}
-                  opacity={0.15}
-                  blur={1}
-                  backgroundOpacity={0.015}
-                  saturation={0.85}
+                  borderWidth={0.015}
+                  brightness={75}
+                  opacity={0.12}
+                  blur={12}
+                  backgroundOpacity={0.04}
+                  saturation={1.2}
                   distortionScale={0}
                   redOffset={0}
                   greenOffset={0}
@@ -59,15 +70,15 @@ export default function Approach() {
                   refraction={false}
                   blueOffset={0}
                   className="approach__glass-card"
-                  style={{ minHeight: 340, background: 'transparent' }}
+                  style={{
+                    minHeight: 340,
+                    background: 'transparent',
+                  }}
                 >
                   <div className="approach__card-content">
                     <span className="step__num">{step.number}</span>
-
                     <p className="step__kicker">{step.kicker}</p>
-
                     <h3 className="step__title">{step.title}</h3>
-
                     <p className="step__text">{step.body}</p>
                   </div>
                 </GlassSurface>
@@ -76,12 +87,11 @@ export default function Approach() {
           </ScrollStack>
         </div>
 
-        {/* Brina statement */}
         <p className="approach__description">
-          𝐂𝐮𝐫𝐢𝐨𝐬𝐢𝐭𝐲 𝐝𝐫𝐢𝐯𝐞𝐬 𝐭𝐡𝐞 𝐢𝐝𝐞𝐚𝐬. 𝐈𝐧𝐭𝐞𝐧𝐭𝐢𝐨𝐧 𝐬𝐡𝐚𝐩𝐞𝐬 
+          𝐂𝐮𝐫𝐢𝐨𝐬𝐢𝐭𝐲 𝐝𝐫𝐢𝐯𝐞𝐬 𝐭𝐡𝐞 𝐢𝐝𝐞𝐚𝐬. 𝐈𝐧𝐭𝐞𝐧𝐭𝐢𝐨𝐧 𝐬𝐡𝐚𝐩𝐞𝐬
           𝐭𝐡𝐞 𝐝𝐞𝐭𝐚𝐢𝐥𝐬.
         </p>
       </div>
     </section>
-  )
+  );
 }

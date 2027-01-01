@@ -1209,7 +1209,7 @@ const GlassSurface = ({
   blueOffset = 20,
   xChannel = 'R',
   yChannel = 'G',
-  mixBlendMode = 'difference',
+  mixBlendMode = 'normal',
   refraction = true,
   renderer = 'auto',
   backdrop,

@@ -30,30 +30,37 @@
   --nav-h: 76px;
 }
 
-/* Light: white canvas, cocoa type, pistachio-tinted sections, deep emerald actions. */
+/* Light: warm chocolate canvas, cream type, emerald actions. */
 :root[data-theme='light'] {
-  --bg: #ffffff;
-  --tint: #f3f6ea; /* pistachio wash */
-  --surface: #ffffff;
-  --surface-2: #f8f1ea; /* warm cream */
-  --fg: var(--classic);
-  --fg-soft: rgba(75, 46, 36, 0.74);
-  --fg-faint: rgba(75, 46, 36, 0.5);
-  --line: rgba(75, 46, 36, 0.14);
-  --line-strong: rgba(75, 46, 36, 0.32);
-  --accent: #0b7a54; /* emerald, AA on white */
-  --accent-soft: rgba(31, 165, 117, 0.14);
-  --em: #0b7a54;
-  --signal: var(--burgundy);
-  --nav-bg: rgba(255, 255, 255, 0.72);
-  --nav-bg-solid: #ffffff;
-  --shadow-soft: rgba(75, 46, 36, 0.14);
-  --shadow: rgba(75, 46, 36, 0.3);
-  --panel-bg: rgba(255, 255, 255, 0.62);
-  --panel-line: rgba(255, 255, 255, 0.9);
-  --toggle-thumb: var(--classic);
-  --ghost-hover: rgba(75, 46, 36, 0.06);
-  --dialog-bg: #ffffff;
+  --bg: #6b422f;
+  --tint: #5a382a;
+  --surface: #76503d;
+  --surface-2: #805943;
+
+  --fg: #f5eee7;
+  --fg-soft: rgba(245, 238, 231, 0.78);
+  --fg-faint: rgba(245, 238, 231, 0.55);
+
+  --line: rgba(245, 238, 231, 0.16);
+  --line-strong: rgba(245, 238, 231, 0.32);
+
+  --accent: #1fa575;
+  --accent-soft: rgba(31, 165, 117, 0.16);
+  --em: #b8d8a3;
+  --signal: #f4a07c;
+
+  --nav-bg: rgba(107, 66, 47, 0.78);
+  --nav-bg-solid: #6b422f;
+
+  --shadow-soft: rgba(0, 0, 0, 0.2);
+  --shadow: rgba(0, 0, 0, 0.35);
+
+  --panel-bg: rgba(255, 255, 255, 0.08);
+  --panel-line: rgba(255, 255, 255, 0.18);
+
+  --toggle-thumb: #f5eee7;
+  --ghost-hover: rgba(255, 255, 255, 0.08);
+  --dialog-bg: #4b2e24;
 }
 
 /* Dark: dark-chocolate canvas, cream type, emerald glow, pistachio emphasis. */

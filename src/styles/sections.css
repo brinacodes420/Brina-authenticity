@@ -1,7 +1,12 @@
 /* ==========================================================================
    About
    ========================================================================== */
-.about__body {
+.about {
+background-color: #35251f;
+color: #f5f1e9;
+}
+
+   .about__body {
   position: relative;
 }
 .about__statement {
@@ -401,6 +406,13 @@
    ========================================================================== */
 
 /* Main layout: flipbook and timeline side by side */
+.approach {
+  position: relative;
+  isolation: isolate;
+  background-color: #35251f;
+  color: #f5f1e9;
+}
+
 .approach__grid {
   display: grid;
   grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);

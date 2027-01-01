@@ -13,7 +13,7 @@ export default function About() {
     >
       <div className="wrap">
         <h2 id="about-title" className="section-headline">
-          About Brina.
+          About.
         </h2>
 
         <div className="about__body">
