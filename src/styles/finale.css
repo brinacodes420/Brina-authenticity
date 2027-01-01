@@ -136,26 +136,27 @@
 @media (prefers-reduced-motion: reduce) {
   .status i { animation: none; }
 }
+
+
 .work-arc {
   position: relative;
   width: 100%;
-  min-height: 100svh;
+  height: calc(100svh - 40px);
+  min-height: calc(100svh - 20px);
   overflow: hidden;
   background: #17251f;
 }
 
-.work-arc__gallery {
-  width: 100%;
-  min-height: 100svh;
-}
-/* ArcGallery sizing fix */
 .work-arc__gallery {
   position: relative;
   width: 100%;
   height: 100svh;
   min-height: 100svh;
   overflow: hidden;
+  transform: translateY(-110px);
 }
+
+
 
 .work-arc__gallery > div {
   position: relative;

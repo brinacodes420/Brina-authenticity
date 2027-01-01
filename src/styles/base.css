@@ -17,7 +17,7 @@ html {
 
 body {
   margin: 0;
-  background-color: var(--bg);
+  background-color: #020b07;
   color: var(--fg);
   font-family: var(--font-body);
   font-size: 1rem;
@@ -27,7 +27,6 @@ body {
   overflow-x: hidden;
   transition: background-color var(--theme-time) var(--ease), color var(--theme-time) var(--ease);
 }
-
 /* Switched off until first paint (see main.tsx) to prevent load-time flashes. */
 .no-transition *,
 .no-transition *::before,
@@ -100,7 +99,7 @@ img {
 }
 
 .about__body {
-  margin-top: -60px;
+  margin-top: 0;
   max-width: 900px;
   margin-left: 0;
 }
@@ -356,3 +355,32 @@ img {
     transition: none;
   }
 }
+.about .section-headline {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  position: relative;
+  z-index: 5;
+  color: var(--fg);
+  margin: 0 0 1.5rem !important;
+  transform: none !important;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+html,
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body {
+  overflow-x: hidden;
+}
+

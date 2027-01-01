@@ -1,7 +1,6 @@
 
 import { ArcGallery, type ArcItem } from './ArcGallery'
 import { PROJECTS } from '../data/content'
-import WarpText from './WarpText'
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85'
@@ -38,16 +37,9 @@ export default function Work() {
     >
       {/* Heading and description overlay */}
       <div className="pointer-events-none absolute left-0 top-0 z-10 w-full px-6 pt-12 text-center md:pt-16">
-        <WarpText
-          text="Selected Work."
-          className="section-headline"
-          color="#f5f1e9"
-          fontSize="clamp(2.5rem, 7vw, 6rem)"
-          fontWeight={800}
-          warpStrength={0.08}
-          speed={0.4}
-          intro
-        />
+        <h2 id="work-title" className="section-headline">
+          Selected Work.
+        </h2>
 
         <p
          className="mx-auto mt-4 max-w-2xl px-4 text-base font-medium italic leading-relaxed sm:mt-5 md:text-xl"

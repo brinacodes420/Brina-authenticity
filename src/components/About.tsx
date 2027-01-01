@@ -12,9 +12,9 @@ export default function About() {
       aria-labelledby="about-title"
     >
       <div className="wrap">
-        <h2 className="section-headline">
-        About Me.
-      </h2>
+        <h2 id="about-title" className="section-headline">
+          About Brina.
+        </h2>
 
         <div className="about__body">
           <ScrollWords
