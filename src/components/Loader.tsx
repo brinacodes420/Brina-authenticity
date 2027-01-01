@@ -81,7 +81,6 @@ export default function Loader({ onReveal }: LoaderProps) {
             alt="BRINA"
             className="loader-logo"
             loading="eager"
-            fetchPriority="high"
             decoding="async"
           />
         </div>

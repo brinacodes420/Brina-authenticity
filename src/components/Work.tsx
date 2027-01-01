@@ -18,11 +18,17 @@ const PROJECT_IMAGES: Record<string, string> = {
     'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1400&q=85',
 }
 
-const ITEMS: ArcItem[] = PROJECTS.map((project) => ({
-  image: PROJECT_IMAGES[project.id] ?? FALLBACK_IMAGE,
-  title: project.title,
-  caption: project.blurb,
-}))
+const ITEMS: ArcItem[] = PROJECTS
+  .filter(
+    (project) =>
+      project.id !== 'pistachio-lane' &&
+      project.id !== 'halo'
+  )
+  .map((project) => ({
+    image: PROJECT_IMAGES[project.id] ?? FALLBACK_IMAGE,
+    title: project.title,
+    caption: project.blurb,
+  }))
 
 export default function Work() {
   return (
