@@ -5,7 +5,6 @@ import Reveal from './Reveal'
 import { OFFERINGS } from '../data/content'
 import GlassSurface from './GlassSurface'
 import WarpText from './WarpText'
-import HoloMosaic from './HoloMosaic'
 
 export default function Offerings() {
   const [active, setActive] = useState(0)
@@ -49,39 +48,6 @@ export default function Offerings() {
       aria-labelledby="offerings-title"
     >
       <div className="offerings__holo" aria-hidden="true">
-        <HoloMosaic
-          color="#36240e"
-          metalColor="#16401d"
-          spectrum="full"
-          tileSize={1}
-          gap={0.08}
-          scatter={0.3}
-          tilt={0.35}
-          saturation={0.1}
-          intensity={1.25}
-          ripple={0.6}
-          glitter={0.85}
-          sheen={0.8}
-          grain={0.08}
-          speed={0.5}
-          intro
-          mouseInteraction
-          flipOnClick
-          roundness={0.15}
-          bevel={0.35}
-          rotation={0}
-          swirl={1}
-          bands={1.3}
-          softness={0.5}
-          variation={0}
-          filter="none"
-          filterSize={1}
-          fade={0}
-          opacity={1}
-          mouseStrength={1}
-          mouseRadius={0.25}
-          lightMode={false}
-        />
       </div>
 
       <div className="wrap">
