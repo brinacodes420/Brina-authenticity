@@ -817,7 +817,7 @@ const PatternWaves = ({
         markUniforms.tField.value = fieldTarget.texture;
       }
       const heading = (s.direction * Math.PI) / 180;
-      const lightAngle = ((s.direction + 180 + clamp(s.light, -90, 90)) * Math.PI) / 180;
+      const lightAngle = ((s.direction + 180 + clamp(s.light, -90, 90)) * Math.PI) / 180 + Math.sin(time * 0.32) * 0.12;
       const background = s.background;
       const ink = background[3] > 0.02 ? luminance(s.color) < luminance(background) : luminance(s.color) < 0.5;
 
@@ -826,13 +826,14 @@ const PatternWaves = ({
       fieldUniforms.uOrigin.value = origin;
       fieldUniforms.uPitch.value = [pitchX, pitchY];
       fieldUniforms.uWave.value = WAVES[s.wave] ?? 0;
-      fieldUniforms.uTime.value = time;
+      // Keep the wave geometry anchored; time is used only for subtle lighting animation.
+      fieldUniforms.uTime.value = 0;
       fieldUniforms.uUnit.value = WAVE_UNIT * clamp(s.scale, 0.2, 5);
       fieldUniforms.uHeading.value = [Math.cos(heading), Math.sin(heading)];
       fieldUniforms.uAmp.value = amp;
       fieldUniforms.uDepth.value = clamp(s.depth, 0, 1.5);
       fieldUniforms.uLight.value = [Math.cos(lightAngle) * 0.78, Math.sin(lightAngle) * 0.78, 0.62];
-      fieldUniforms.uShine.value = clamp(s.shine, 0, 2);
+      fieldUniforms.uShine.value = clamp(s.shine * (0.94 + 0.06 * Math.sin(time * 0.55)), 0, 2);
       fieldUniforms.uContrast.value = clamp(s.contrast, 0.3, 3);
       fieldUniforms.uInk.value = ink ? 1 : 0;
       fieldUniforms.uOpacity.value = clamp(s.opacity, 0, 1);

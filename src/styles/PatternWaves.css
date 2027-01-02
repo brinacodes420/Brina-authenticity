@@ -1,3 +1,4 @@
+/* One shared canvas: pinned to the viewport while its parent section run is active. */
 .pattern-waves {
   position: relative;
   width: 100%;
@@ -5,23 +6,25 @@
   overflow: hidden;
 }
 
-/*
- * A single Pattern Waves canvas is mounted by App.tsx inside .pattern-stage.
- * Every section between Hero and Footer shares that same canvas.
- */
 .pattern-stage {
   position: relative;
   isolation: isolate;
   width: 100%;
-  background-color: #020b07;
+  background: #020b07;
 }
 
-.pattern-stage__waves.pattern-waves {
-  position: absolute;
-  inset: 0;
+/* Sticky viewport-sized canvas stays visually still as page content scrolls past. */
+.pattern-stage > .pattern-stage__waves.pattern-waves {
+  position: sticky;
+  top: 0;
   z-index: 0;
+  display: block;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  overflow: hidden;
   pointer-events: none;
 }
 
@@ -36,9 +39,18 @@
   z-index: 1;
 }
 
-/* Remove section-level surfaces so no section creates a separate background band. */
-.pattern-stage__content > .section {
+/* All section shells are transparent; cards and intentional inner surfaces remain intact. */
+.pattern-stage__content > .section,
+.pattern-stage__content > .section--tint,
+.pattern-stage__content > .approach,
+.pattern-stage__content > .work-arc,
+.pattern-stage__content > .faq,
+.pattern-stage__content > .contact {
   background: transparent !important;
   background-color: transparent !important;
   background-image: none !important;
+}
+
+.pattern-stage__content {
+  background: transparent;
 }

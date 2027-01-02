@@ -108,3 +108,15 @@ body::-webkit-scrollbar {
   background-color: transparent !important;
   background-image: none !important;
 }
+
+
+/* Pattern Waves: enforce one uninterrupted transparent section surface. */
+.pattern-stage {
+  background: #020b07 !important;
+}
+.pattern-stage__content > section,
+.pattern-stage__content > .section {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
