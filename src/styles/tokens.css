@@ -76,6 +76,7 @@
 /* Dark: retain Brina's deep green canvas and emerald identity. */
 :root[data-theme='dark'] {
   --bg: #020b07;
+  --stage-bg: #020b07;
   --tint: #06140e;
   --surface: #0b1c14;
   --surface-2: #10291d;
