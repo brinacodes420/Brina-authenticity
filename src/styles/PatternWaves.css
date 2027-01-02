@@ -5,34 +5,10 @@
   overflow: hidden;
 }
 
-.faq {
-  background-color: #35251f;
-  position: relative;
-  isolation: isolate;
-}
-
-.faq__waves {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.faq__grid {
-  position: relative;
-  z-index: 1;
-}
-
-.faq__waves .pattern-waves {
-  width: 100%;
-  height: 100%;
-}
-
-
-
-/* One page-level canvas spans the complete run between Hero and Footer. */
+/*
+ * A single Pattern Waves canvas is mounted by App.tsx inside .pattern-stage.
+ * Every section between Hero and Footer shares that same canvas.
+ */
 .pattern-stage {
   position: relative;
   isolation: isolate;
@@ -60,8 +36,9 @@
   z-index: 1;
 }
 
-/* Keep section surfaces transparent so the same wave field remains visible. */
+/* Remove section-level surfaces so no section creates a separate background band. */
 .pattern-stage__content > .section {
   background: transparent !important;
   background-color: transparent !important;
+  background-image: none !important;
 }
