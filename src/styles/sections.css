@@ -408,8 +408,8 @@ color: var(--fg);
 .approach {
   position: relative;
   isolation: isolate;
-  background-color: #35251f;
-  color: #f5f1e9;
+  background-color: var(--bg);
+  color: var(--fg);
 }
 
 .approach__grid {
