@@ -32,48 +32,45 @@
 
 /* Light: calm ivory canvas, near-black type, softened emerald accents. */
 :root[data-theme='light'] {
-  /* Warm olive-sage canvas: intentionally tinted, never stark white. */
-  --bg: #e5e9d7;
-  --tint: #dce3c6;
-  --surface: #edf0e2;
-  --surface-2: #d6dfbd;
-  --stage-bg:
-    radial-gradient(ellipse at 10% 24%, rgba(164, 198, 57, 0.17), transparent 42%),
-    radial-gradient(ellipse at 92% 70%, rgba(76, 98, 26, 0.10), transparent 44%),
-    linear-gradient(135deg, #e9ecdf 0%, #dfe5d0 52%, #e7ead9 100%);
+  /* Light-mode control remains available, but Brina keeps its deep canvas. */
+  --bg: #020b07;
+  --tint: #06140e;
+  --surface: #0b1c14;
+  --surface-2: #10291d;
+  --stage-bg: #020b07;
 
-  --fg: #151c08;
-  --fg-soft: rgba(21, 28, 8, 0.78);
-  --fg-faint: rgba(21, 28, 8, 0.56);
+  /* White UI typography for clear contrast on the preserved dark surface. */
+  --fg: #ffffff;
+  --fg-soft: rgba(255, 255, 255, 0.82);
+  --fg-faint: rgba(255, 255, 255, 0.58);
 
-  --line: rgba(21, 28, 8, 0.13);
-  --line-strong: rgba(21, 28, 8, 0.25);
+  --line: rgba(255, 255, 255, 0.14);
+  --line-strong: rgba(255, 255, 255, 0.28);
 
-  /* Soft emerald actions complement the lime wave without competing. */
+  /* Keep Brina's emerald controls; lime is reserved for the wave dots. */
   --emerald: #5ca982;
   --emerald-deep: #347b59;
   --emerald-bright: #91c6a5;
   --pistachio: #d8eb8a;
 
   --accent: #347b59;
-  --accent-soft: rgba(76, 157, 112, 0.14);
-  --em: #4c621a;
-  --signal: #a6533f;
+  --accent-soft: rgba(76, 157, 112, 0.16);
+  --em: #8bc9a5;
+  --signal: #b96555;
 
-  --nav-bg: rgba(229, 233, 215, 0.88);
-  --nav-bg-solid: #e5e9d7;
+  --nav-bg: rgba(2, 11, 7, 0.86);
+  --nav-bg-solid: #020b07;
 
-  --shadow-soft: rgba(21, 28, 8, 0.10);
-  --shadow: rgba(21, 28, 8, 0.18);
+  --shadow-soft: rgba(0, 0, 0, 0.32);
+  --shadow: rgba(0, 0, 0, 0.48);
 
-  --panel-bg: rgba(237, 240, 226, 0.76);
-  --panel-line: rgba(21, 28, 8, 0.14);
+  --panel-bg: rgba(255, 255, 255, 0.06);
+  --panel-line: rgba(255, 255, 255, 0.16);
 
-  --toggle-thumb: #347b59;
-  --ghost-hover: rgba(76, 98, 26, 0.09);
-  --dialog-bg: #e5e9d7;
-}
-/* Dark: retain Brina's deep green canvas and emerald identity. */
+  --toggle-thumb: #ffffff;
+  --ghost-hover: rgba(255, 255, 255, 0.08);
+  --dialog-bg: #07140e;
+}/* Dark: retain Brina's deep green canvas and emerald identity. */
 :root[data-theme='dark'] {
   --bg: #020b07;
   --stage-bg: #020b07;
