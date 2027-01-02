@@ -45,9 +45,9 @@ export default function App() {
         <div className="pattern-stage">
           <PatternWaves
             preset="silk"
-            color={theme === 'light' ? '#789DB0' : '#1FA575'}
+            color={theme === 'light' ? '#A4C639' : '#1FA575'}
             backgroundColor="rgba(0,0,0,0)"
-            opacity={theme === 'light' ? 0.17 : 0.22}
+            opacity={theme === 'light' ? 0.28 : 0.22}
             fade="none"
             interactive
             className="pattern-stage__waves"
