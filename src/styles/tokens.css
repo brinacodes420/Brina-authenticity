@@ -30,61 +30,73 @@
   --nav-h: 76px;
 }
 
-/* Light: warm chocolate canvas, cream type, emerald actions. */
+/* Light: calm ivory canvas, near-black type, softened emerald accents. */
 :root[data-theme='light'] {
-  --bg: #6b422f;
-  --tint: #5a382a;
-  --surface: #76503d;
-  --surface-2: #805943;
+  --bg: #f4f7f3;
+  --tint: #eaf1eb;
+  --surface: #ffffff;
+  --surface-2: #eaf2ec;
 
-  --fg: #f5eee7;
-  --fg-soft: rgba(245, 238, 231, 0.78);
-  --fg-faint: rgba(245, 238, 231, 0.55);
+  --fg: #17231d;
+  --fg-soft: rgba(23, 35, 29, 0.76);
+  --fg-faint: rgba(23, 35, 29, 0.54);
 
-  --line: rgba(245, 238, 231, 0.16);
-  --line-strong: rgba(245, 238, 231, 0.32);
+  --line: rgba(23, 35, 29, 0.12);
+  --line-strong: rgba(23, 35, 29, 0.24);
 
-  --accent: #1fa575;
-  --accent-soft: rgba(31, 165, 117, 0.16);
-  --em: #b8d8a3;
-  --signal: #f4a07c;
+  --emerald: #5ca982;
+  --emerald-deep: #347b59;
+  --emerald-bright: #8bc9a5;
+  --pistachio: #d5e9d9;
 
-  --nav-bg: rgba(107, 66, 47, 0.78);
-  --nav-bg-solid: #6b422f;
+  --accent: #347b59;
+  --accent-soft: rgba(76, 157, 112, 0.13);
+  --em: #579675;
+  --signal: #b96555;
 
-  --shadow-soft: rgba(0, 0, 0, 0.2);
-  --shadow: rgba(0, 0, 0, 0.35);
+  --nav-bg: rgba(244, 247, 243, 0.84);
+  --nav-bg-solid: #f4f7f3;
 
-  --panel-bg: rgba(255, 255, 255, 0.08);
-  --panel-line: rgba(255, 255, 255, 0.18);
+  --shadow-soft: rgba(25, 45, 32, 0.09);
+  --shadow: rgba(25, 45, 32, 0.16);
 
-  --toggle-thumb: #f5eee7;
-  --ghost-hover: rgba(255, 255, 255, 0.08);
-  --dialog-bg: #4b2e24;
+  --panel-bg: rgba(255, 255, 255, 0.72);
+  --panel-line: rgba(23, 35, 29, 0.13);
+
+  --toggle-thumb: #347b59;
+  --ghost-hover: rgba(52, 123, 89, 0.08);
+  --dialog-bg: #ffffff;
 }
 
-/* Dark: dark-chocolate canvas, cream type, emerald glow, pistachio emphasis. */
+/* Dark: retain Brina's deep green canvas and emerald identity. */
 :root[data-theme='dark'] {
-  --bg: var(--dark);
-  --tint: #351f18; /* a touch deeper than the canvas */
-  --surface: #482c22;
-  --surface-2: #52332a;
+  --bg: #020b07;
+  --tint: #06140e;
+  --surface: #0b1c14;
+  --surface-2: #10291d;
+
   --fg: #f4e6da;
   --fg-soft: rgba(244, 230, 218, 0.76);
   --fg-faint: rgba(244, 230, 218, 0.5);
+
   --line: rgba(244, 230, 218, 0.15);
   --line-strong: rgba(244, 230, 218, 0.34);
+
   --accent: #3ddba5;
   --accent-soft: rgba(61, 219, 165, 0.16);
-  --em: var(--pistachio);
-  --signal: #d4607f; /* burgundy lifted for dark */
-  --nav-bg: rgba(59, 36, 28, 0.7);
-  --nav-bg-solid: #3b241c;
+  --em: #b8d8a3;
+  --signal: #d4607f;
+
+  --nav-bg: rgba(2, 11, 7, 0.78);
+  --nav-bg-solid: #020b07;
+
   --shadow-soft: rgba(0, 0, 0, 0.35);
   --shadow: rgba(0, 0, 0, 0.5);
+
   --panel-bg: rgba(255, 255, 255, 0.07);
   --panel-line: rgba(255, 255, 255, 0.2);
+
   --toggle-thumb: #f4e6da;
   --ghost-hover: rgba(244, 230, 218, 0.08);
-  --dialog-bg: #3f271f;
+  --dialog-bg: #07140e;
 }
