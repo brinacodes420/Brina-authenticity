@@ -61,3 +61,50 @@ body::-webkit-scrollbar {
   width: 0;
   height: 0;
 }
+
+
+/* =========================================================
+   SHARED PATTERN WAVES SURFACE
+   Keep every middle section transparent so the single canvas
+   mounted by App.tsx remains visible as one continuous field.
+   This lives after the section styles to win over legacy
+   section backgrounds such as .section--tint and .approach.
+========================================================= */
+
+.pattern-stage {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  background: #020b07;
+}
+
+.pattern-stage__waves.pattern-waves {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pattern-stage__waves canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.pattern-stage__content {
+  position: relative;
+  z-index: 1;
+}
+
+.pattern-stage__content .section,
+.pattern-stage__content .section--tint,
+.pattern-stage__content .approach,
+.pattern-stage__content .work-arc,
+.pattern-stage__content .faq,
+.pattern-stage__content .contact {
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
