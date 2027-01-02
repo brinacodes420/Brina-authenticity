@@ -47,7 +47,7 @@ export default function App() {
             preset="silk"
             color={theme === 'light' ? '#A4C639' : '#1FA575'}
             backgroundColor="rgba(0,0,0,0)"
-            opacity={theme === 'light' ? 0.28 : 0.22}
+            opacity={theme === 'light' ? 0.22 : 0.22}
             fade="none"
             interactive
             className="pattern-stage__waves"
