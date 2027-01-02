@@ -8,11 +8,14 @@ import Offerings from './components/Offerings'
 import Approach from './components/Approach'
 import Work from './components/Work'
 import Faq from './components/Faq'
-import Finale from './components/Finale'
+import Contact from './components/Contact'
+import BrinaFooter from './components/brina-footer/BrinaFooter'
 import Loader from './components/Loader'
 import { useTheme } from './hooks/useTheme'
 import TextReveal from './components/TextReveal'
 import BlobCursor from './components/BlobCursor'
+import PatternWaves from './components/PatternWaves'
+import { postJson } from './lib/api'
 
 export default function App() {
   const { theme, toggle } = useTheme()
@@ -38,20 +41,45 @@ export default function App() {
         )}
 
         <Hero />
-        <Marquee />
-        <About />
-        <Offerings />
-        <Work />
-        <Approach />
-        <Faq />
-        <TextReveal />
-        <Finale theme={theme} />
+
+        <div className="pattern-stage">
+          <PatternWaves
+            preset="silk"
+            color="#1FA575"
+            backgroundColor="rgba(0,0,0,0)"
+            opacity={0.22}
+            fade="none"
+            interactive={false}
+            className="pattern-stage__waves"
+          />
+
+          <div className="pattern-stage__content">
+            <Marquee />
+            <About />
+            <Offerings />
+            <Work />
+            <Approach />
+            <Faq />
+            <TextReveal />
+            <Contact />
+          </div>
+        </div>
+
+        <div className="finale">
+          <div className="finale__bg" aria-hidden="true">
+            <div className="finale__layer finale__layer--light" />
+            <div className="finale__layer finale__layer--dark" />
+          </div>
+          <BrinaFooter
+            key={theme}
+            defaultTheme={theme === 'dark' ? 'evening' : 'day'}
+            onSubscribe={(email) => postJson('/subscribe', { email })}
+          />
+        </div>
       </div>
 
       {showLoader && (
-        <Loader
-          onReveal={() => setShowLoader(false)}
-        />
+        <Loader onReveal={() => setShowLoader(false)} />
       )}
     </>
   )

@@ -3,7 +3,6 @@ import ScrollStack, { ScrollStackItem } from './ScrollStack';
 import { STEPS } from '../data/content';
 import GlassSurface from './GlassSurface';
 import WarpText from './WarpText';
-import PatternWaves from './PatternWaves';
 
 export default function Approach() {
   return (
@@ -13,18 +12,7 @@ export default function Approach() {
       data-tone="peach"
       aria-labelledby="approach-title"
     >
-    <PatternWaves
-      preset="silk"
-      color="#1FA575"
-      backgroundColor="rgba(0,0,0,0)"
-      opacity={0.22}
-      interactive={true}
-      cursorSize={0.12}
-      cursorStrength={0.025}
-      className="faq__waves"
-    />
-
-      <div className="wrap">
+<div className="wrap">
         <WarpText
           text="Our Approach."
           className="section-headline"

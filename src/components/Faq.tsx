@@ -1,7 +1,6 @@
 
 import { useState } from 'react'
 import Reveal from './Reveal'
-import PatternWaves from './PatternWaves'
 import { FAQS } from '../data/content'
 import WarpText from './WarpText';
 
@@ -11,19 +10,7 @@ export default function Faq() {
   return (
 
     <section id="faqs" className="section section--tint faq" data-tone="peach" aria-labelledby="faq-title">
-
-    <PatternWaves
-      preset="silk"
-      color="#1FA575"
-      backgroundColor="rgba(0,0,0,0)"
-      opacity={0.22}
-      interactive={true}
-      cursorSize={0.12}
-      cursorStrength={0.025}
-      className="faq__waves"
-    />
-
-      <div className="wrap faq__grid">
+<div className="wrap faq__grid">
         <div className="faq__intro">
         <WarpText
           text="Good to Know."

@@ -1,7 +1,6 @@
 
 import { ArcGallery, type ArcItem } from './ArcGallery'
 import { PROJECTS } from '../data/content'
-import PatternWaves from './PatternWaves'
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1400&q=85'
@@ -38,17 +37,7 @@ export default function Work() {
       data-tone="peach"
       aria-labelledby="work-title"
     >
-    <PatternWaves
-      preset="silk"
-      color="#1FA575"
-      backgroundColor="rgba(0,0,0,0)"
-      opacity={0.22}
-      interactive={true}
-      cursorSize={0.12}
-      cursorStrength={0.025}
-      className="faq__waves"
-    />
-      {/* Heading and description overlay */}
+{/* Heading and description overlay */}
       <div className="pointer-events-none absolute left-0 top-0 z-10 w-full px-6 pt-12 text-center md:pt-16">
         <h2 id="work-title" className="section-headline">
           Selected Work.

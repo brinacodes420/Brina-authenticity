@@ -3,7 +3,6 @@ import type { FormEvent } from 'react'
 import Reveal from './Reveal'
 import { BUDGETS, PROJECT_TYPES } from '../data/content'
 import { postJson } from '../lib/api'
-import PatternWaves from './PatternWaves'
 import SplitText from './SplitText'
 import WarpText from './WarpText'
 import GlassSurface from './GlassSurface'
@@ -97,18 +96,7 @@ export default function Contact() {
       data-tone="milk"
       aria-label="Contact Brina"
     >
-      <PatternWaves
-        preset="silk"
-        color="#1FA575"
-        backgroundColor="rgba(0,0,0,0)"
-        opacity={0.22}
-        interactive
-        cursorSize={0.12}
-        cursorStrength={0.025}
-        className="contact__waves"
-      />
-
-      <div className="wrap contact__grid">
+<div className="wrap contact__grid">
         <div className="contact__intro">
           <Reveal>
             <WarpText
